@@ -3,9 +3,9 @@ import LeadForm from "@/components/forms/LeadForm";
 import Reveal from "@/components/motion/Reveal";
 import { siteConfig } from "@/lib/config/site";
 
-export default function FinalCTA() {
+export default function ContactSection() {
   return (
-    <section className="py-28 sm:py-40">
+    <section id="contact" className="scroll-mt-20 pt-16 pb-28 sm:pt-20 sm:pb-40">
       <Container>
         <Reveal className="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
@@ -18,7 +18,7 @@ export default function FinalCTA() {
             </a>
           </div>
           <div className="rounded-sm border border-line bg-void/85 p-6 backdrop-blur-md sm:p-9">
-            <LeadForm topic="Home page" messagePlaceholder="I'm thinking of selling, or looking for a place near..." />
+            <LeadForm topic="Home page, under the video" messagePlaceholder="I'm thinking of selling, or looking for a place near..." />
           </div>
         </Reveal>
       </Container>

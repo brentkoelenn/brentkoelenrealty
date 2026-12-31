@@ -1,19 +1,17 @@
 import Hero from "@/components/sections/Hero";
-import ListingsRail from "@/components/sections/ListingsRail";
 import MeetBrent from "@/components/sections/MeetBrent";
 import FarmCTA from "@/components/sections/FarmCTA";
-import FinalCTA from "@/components/sections/FinalCTA";
-
-export const revalidate = 900;
+import ContactSection from "@/components/sections/ContactSection";
+import IntroVideo from "@/components/sections/IntroVideo";
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <ListingsRail />
+      <IntroVideo />
+      <ContactSection />
       <FarmCTA />
       <MeetBrent />
-      <FinalCTA />
     </>
   );
 }

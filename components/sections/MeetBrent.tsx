@@ -5,16 +5,17 @@ import LitText from "@/components/motion/LitText";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import { siteConfig } from "@/lib/config/site";
 
-// Shows the intro video once siteConfig.aboutVideoId is filled in, and the
+// Shows the intro video once siteConfig.introVideoId is filled in (About page), and the
 // portrait until then.
 export default function MeetBrent({ onAboutPage = false }: { onAboutPage?: boolean }) {
-  const video = siteConfig.aboutVideoId;
+  // The home page has its own video section further up.
+  const video = onAboutPage ? siteConfig.introVideoId : "";
   const Heading = onAboutPage ? "h1" : "h2";
   const story =
     "I grew up on a large pig farm. I know what a place means to the people who live and work on it, and I bring that to every home and farm I sell.";
 
   return (
-    <section className={onAboutPage ? "pt-10" : "pt-32 sm:pt-48"}>
+    <section className={onAboutPage ? "pt-10" : "pt-32 pb-10 sm:pt-48"}>
       <Container>
         <Heading className="font-display text-4xl font-semibold leading-none text-snow sm:text-6xl">Meet Brent</Heading>
         {video && (
@@ -42,7 +43,7 @@ export default function MeetBrent({ onAboutPage = false }: { onAboutPage?: boole
             </p>
             <p className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-lg font-semibold">
               <a href={siteConfig.contact.phoneHref} className="text-snow underline decoration-ember decoration-2 underline-offset-8 hover:text-ember">{siteConfig.contact.phone}</a>
-              <Link href="/contact" className="text-snow underline decoration-ember decoration-2 underline-offset-8 hover:text-ember">Send me a message</Link>
+              <Link href={onAboutPage ? "/contact" : "/#contact"} className="text-snow underline decoration-ember decoration-2 underline-offset-8 hover:text-ember">Send me a message</Link>
             </p>
           </div>
           {!video && (

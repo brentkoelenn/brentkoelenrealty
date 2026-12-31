@@ -14,9 +14,9 @@ export const siteConfig = {
   // Netlify sets URL to the site's main address (the custom domain once added).
   siteUrl: process.env.URL ?? "https://brentkoelenrealty-gl3c.vercel.app",
 
-  // Paste the YouTube video ID here to replace the photo in "Meet Brent",
+  // Paste the YouTube video ID here to fill the video spot on the home and About pages,
   // e.g. for https://youtu.be/abc123XYZ use "abc123XYZ".
-  aboutVideoId: "" as string,
+  introVideoId: "" as string,
 
   contact: {
     phone: "519-270-1626",

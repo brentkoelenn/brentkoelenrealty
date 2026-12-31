@@ -85,6 +85,12 @@ body {
   transform: translateY(calc(var(--p, 0) * -14vh));
 }
 
+/* Video grows to full size as it arrives */
+.video-grow {
+  transform: scale(calc(0.82 + var(--p, 1) * 0.18));
+  transform-origin: 50% 0;
+}
+
 /* Words light up with scroll */
 .lit-word {
   opacity: clamp(0.18, calc(0.18 + (var(--p, 1) * 1.25 - var(--at)) * 7), 1);
@@ -105,57 +111,6 @@ body {
 .portrait-image {
   transform: translateY(calc((1 - var(--p, 1)) * 9%));
   mask-image: linear-gradient(to bottom, #000 78%, transparent);
-}
-
-/* Listings: a swipeable row by default */
-.rail {
-  padding-block: 6rem;
-}
-.rail-window {
-  margin-top: 2.5rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-.rail-track {
-  --gutter: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
-  display: flex;
-  gap: 1.5rem;
-  width: max-content;
-  padding-inline: var(--gutter);
-}
-.rail-card {
-  width: min(80vw, 23.5rem);
-  flex: none;
-  scroll-snap-align: center;
-}
-@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
-  .rail {
-    height: calc(100svh + var(--cards) * 17rem);
-    padding-block: 0;
-  }
-  .rail-pin {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding-top: 5.5rem;
-    padding-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .rail-window {
-    margin-top: 1.75rem;
-    overflow: visible;
-  }
-  .rail-card {
-    width: min(23.5rem, 41svh);
-  }
-  .rail-track {
-    transform: translateX(calc(var(--p, 0) * (100vw - 100%)));
-    will-change: transform;
-  }
 }
 
 /* Scroll reveals, driven by components/motion/Reveal.tsx */
