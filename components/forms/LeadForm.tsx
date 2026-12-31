@@ -70,8 +70,8 @@ export default function LeadForm({
   if (status === "sent") {
     return (
       <div role="status" className="py-10 text-center">
-        <p className="font-display text-2xl text-ink">Thanks, I&apos;ve got your message.</p>
-        <p className="mt-2 text-stone">I&apos;ll be in touch soon. If it&apos;s urgent, call {siteConfig.contact.phone}.</p>
+        <p className="font-display text-2xl text-snow">Thanks, I&apos;ve got your message.</p>
+        <p className="mt-2 text-ash">I&apos;ll be in touch soon. If it&apos;s urgent, call {siteConfig.contact.phone}.</p>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function LeadForm({
           aria-describedby={contactError ? `${id}-contact-error` : undefined}
         />
         {contactError && (
-          <p id={`${id}-contact-error`} role="alert" className="mt-1.5 text-sm text-brand-red">
+          <p id={`${id}-contact-error`} role="alert" className="mt-1.5 text-sm text-ember">
             {contactError}
           </p>
         )}
@@ -109,7 +109,7 @@ export default function LeadForm({
       </div>
 
       {status === "failed" && (
-        <p role="alert" className="text-sm text-brand-red">
+        <p role="alert" className="text-sm text-ember">
           Your message didn&apos;t go through. Please call{" "}
           <a className="underline" href={siteConfig.contact.phoneHref}>{siteConfig.contact.phone}</a> or email{" "}
           <a className="underline" href={siteConfig.contact.emailHref}>{siteConfig.contact.email}</a>.
@@ -119,7 +119,7 @@ export default function LeadForm({
       <Button type="submit" size="lg" className="w-full" disabled={status === "sending"}>
         {status === "sending" ? "Sending..." : buttonLabel}
       </Button>
-      <p className="text-xs text-stone">I&apos;ll only use your details to reply to you.</p>
+      <p className="text-xs text-ash">I&apos;ll only use your details to reply to you.</p>
     </form>
   );
 }

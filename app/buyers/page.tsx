@@ -18,7 +18,7 @@ export default function BuyersPage() {
         </PageIntro>
         <Button href="/search" variant="outline" className="mt-8">Browse Homes for Sale</Button>
       </div>
-      <div className="rounded-sm border border-fog bg-white p-6 sm:p-9">
+      <div className="rounded-sm border border-line bg-panel p-6 sm:p-9">
         <LeadForm
           topic="Looking to buy"
           messageLabel="What are you looking for?"

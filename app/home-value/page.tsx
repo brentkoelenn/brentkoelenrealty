@@ -17,7 +17,7 @@ export default function HomeValuePage() {
           free, it&apos;s not an automated estimate, and there&apos;s no obligation to list.
         </p>
       </PageIntro>
-      <div className="rounded-sm border border-fog bg-white p-6 sm:p-9">
+      <div className="rounded-sm border border-line bg-panel p-6 sm:p-9">
         <LeadForm
           topic="Opinion of value"
           messageLabel="Tell me about your home"

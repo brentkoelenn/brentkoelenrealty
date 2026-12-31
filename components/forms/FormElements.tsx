@@ -3,14 +3,14 @@ import clsx from "clsx";
 
 export function FieldLabel({ children, ...rest }: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
-    <label className="block text-sm font-medium text-charcoal mb-1.5" {...rest}>
+    <label className="block text-sm font-medium text-snow mb-1.5" {...rest}>
       {children}
     </label>
   );
 }
 
 const fieldClass =
-  "w-full bg-white border border-fog rounded-sm px-3.5 py-2.5 text-sm text-ink placeholder:text-mist focus:outline-none focus:border-brand-red transition-brand";
+  "w-full bg-panel border border-line rounded-sm px-3.5 py-2.5 text-sm text-snow placeholder:text-ash focus:outline-none focus:border-ember transition-brand";
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={clsx(fieldClass, props.className)} />;
@@ -31,7 +31,7 @@ export function FormRow({ children, className }: { children: ReactNode; classNam
 export function FormSection({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <div className="space-y-4">
-      {title && <p className="text-xs font-semibold uppercase tracking-wide text-stone">{title}</p>}
+      {title && <p className="text-xs font-semibold uppercase tracking-wide text-ash">{title}</p>}
       {children}
     </div>
   );

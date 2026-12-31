@@ -6,7 +6,7 @@ import { formatPrice, formatNumber } from "@/lib/utils/format";
 
 export default function PropertyCard({ listing }: { listing: Listing }) {
   return (
-    <div className="group bg-white border border-fog rounded-sm overflow-hidden transition-brand hover:shadow-lg hover:-translate-y-0.5">
+    <div className="group flex h-full flex-col bg-panel border border-line rounded-sm overflow-hidden transition-brand hover:border-ash/60">
       <div className="relative aspect-[4/3] overflow-hidden">
         <Link href={`/property/${listing.id}`}>
           <Image
@@ -14,16 +14,16 @@ export default function PropertyCard({ listing }: { listing: Listing }) {
             alt={`${listing.headline} — ${listing.address}, ${listing.city}, ON`}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-brand group-hover:scale-105"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
         </Link>
 
         <div className="absolute top-3 left-3 flex gap-2">
-          <span className="bg-ink text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">
+          <span className="bg-void text-white text-xs font-medium px-2.5 py-1 rounded-sm">
             {listing.listingType === "For Lease" ? "For lease" : listing.status}
           </span>
           {listing.isSample && (
-            <span className="bg-brand-red text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">
+            <span className="bg-brand-red text-white text-xs font-medium px-2.5 py-1 rounded-sm">
               Sample Listing
             </span>
           )}
@@ -31,37 +31,37 @@ export default function PropertyCard({ listing }: { listing: Listing }) {
 
       </div>
 
-      <Link href={`/property/${listing.id}`} className="block p-5">
-        <p className="font-display text-2xl text-ink">{formatPrice(listing.price)}</p>
-        <p className="mt-2 text-sm font-medium text-charcoal">{listing.address}</p>
-        <p className="text-sm text-stone">
+      <Link href={`/property/${listing.id}`} className="block flex-1 p-5">
+        <p className="font-display text-2xl font-semibold text-snow">{formatPrice(listing.price)}</p>
+        <p className="mt-2 text-sm font-medium text-snow">{listing.address}</p>
+        <p className="text-sm text-ash">
           {listing.city}, {listing.province}
         </p>
 
-        <div className="mt-4 flex items-center gap-4 text-sm text-stone">
+        <div className="mt-4 flex items-center gap-4 text-sm text-ash">
           {listing.bedrooms > 0 && (
             <span className="flex items-center gap-1.5">
-              <Bed size={16} className="text-brand-red" /> {listing.bedrooms}
+              <Bed size={16} className="text-ember" /> {listing.bedrooms}
             </span>
           )}
           {listing.bathrooms > 0 && (
             <span className="flex items-center gap-1.5">
-              <Bath size={16} className="text-brand-red" /> {listing.bathrooms}
+              <Bath size={16} className="text-ember" /> {listing.bathrooms}
             </span>
           )}
           {listing.acreage !== null && listing.acreage >= 2 && (
             <span className="flex items-center gap-1.5">
-              <LandPlot size={16} className="text-brand-red" /> {formatNumber(Math.round(listing.acreage))} acres
+              <LandPlot size={16} className="text-ember" /> {formatNumber(Math.round(listing.acreage))} acres
             </span>
           )}
           {listing.squareFeet && (
             <span className="flex items-center gap-1.5">
-              <Ruler size={16} className="text-brand-red" /> {formatNumber(listing.squareFeet)} sqft
+              <Ruler size={16} className="text-ember" /> {formatNumber(listing.squareFeet)} sqft
             </span>
           )}
         </div>
 
-        <div className="mt-4 pt-4 border-t border-fog flex items-center justify-between text-xs text-mist">
+        <div className="mt-4 pt-4 border-t border-line flex items-center justify-between text-xs text-ash">
           <span>{listing.propertyType}</span>
           <span>MLS® {listing.mlsNumber}</span>
         </div>
@@ -70,7 +70,7 @@ export default function PropertyCard({ listing }: { listing: Listing }) {
       <div className="px-5 pb-5">
         <Link
           href={`/property/${listing.id}`}
-          className="block text-center w-full border border-ink text-ink text-sm font-medium py-2.5 rounded-sm hover:bg-ink hover:text-white transition-brand"
+          className="block text-center w-full border border-snow/40 text-snow text-sm font-medium py-2.5 rounded-sm hover:bg-snow hover:text-void transition-brand"
         >
           View Property
         </Link>

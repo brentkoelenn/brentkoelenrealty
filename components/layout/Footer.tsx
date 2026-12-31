@@ -8,28 +8,28 @@ import { InstagramIcon, FacebookIcon } from "@/components/ui/SocialIcons";
 
 export default function Footer() {
   return (
-    <footer className="bg-ink text-white">
+    <footer className="border-t border-line bg-void text-snow">
       <Container className="py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
         <div>
-          <p className="font-display text-xl">{siteConfig.agentName.toUpperCase()}</p>
-          <p className="text-[11px] tracking-[0.28em] text-white/80 font-semibold mt-1">
+          <p className="font-display text-2xl font-semibold">{siteConfig.agentName}</p>
+          <p className="mt-1 text-sm text-ash">
             {siteConfig.agentTitle}
           </p>
-          <p className="text-sm text-mist mt-4">{siteConfig.brokerage}</p>
-          <p className="text-sm text-mist mt-1">{siteConfig.region}</p>
+          <p className="text-sm text-ash mt-4">{siteConfig.brokerage}</p>
+          <p className="text-sm text-ash mt-1">{siteConfig.region}</p>
 
           <div className="flex gap-4 mt-6">
             <a
               href={siteConfig.contact.instagram}
               aria-label="Instagram"
-              className="text-mist hover:text-brand-red transition-brand"
+              className="text-ash hover:text-ember transition-brand"
             >
               <InstagramIcon size={20} />
             </a>
             <a
               href={siteConfig.contact.facebook}
               aria-label="Facebook"
-              className="text-mist hover:text-brand-red transition-brand"
+              className="text-ash hover:text-ember transition-brand"
             >
               <FacebookIcon size={20} />
             </a>
@@ -37,11 +37,11 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-sm font-semibold tracking-wide uppercase text-mist mb-4">Explore</p>
+          <p className="mb-4 text-sm font-semibold text-snow">Explore</p>
           <ul className="space-y-3">
             {primaryNavLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="text-sm text-white/80 hover:text-brand-red transition-brand">
+                <Link href={link.href} className="text-sm text-white/80 hover:text-ember transition-brand">
                   {link.label}
                 </Link>
               </li>
@@ -50,17 +50,17 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="text-sm font-semibold tracking-wide uppercase text-mist mb-4">Contact</p>
+          <p className="mb-4 text-sm font-semibold text-snow">Contact</p>
           <ul className="space-y-3 text-sm text-white/80">
             <li className="flex items-center gap-2">
-              <Phone size={15} className="text-brand-red shrink-0" />
-              <a href={siteConfig.contact.phoneHref} className="hover:text-brand-red transition-brand">
+              <Phone size={15} className="text-ember shrink-0" />
+              <a href={siteConfig.contact.phoneHref} className="hover:text-ember transition-brand">
                 {siteConfig.contact.phone}
               </a>
             </li>
             <li className="flex items-center gap-2">
-              <Mail size={15} className="text-brand-red shrink-0" />
-              <a href={siteConfig.contact.emailHref} className="hover:text-brand-red transition-brand">
+              <Mail size={15} className="text-ember shrink-0" />
+              <a href={siteConfig.contact.emailHref} className="hover:text-ember transition-brand">
                 {siteConfig.contact.email}
               </a>
             </li>

@@ -21,7 +21,7 @@ export default function SortSelect() {
 
   return (
     <select
-      className="border border-fog rounded-sm px-3 py-2 text-sm text-charcoal bg-white focus:outline-none focus:border-brand-red transition-brand"
+      className="border border-line rounded-sm px-3 py-2 text-sm text-snow bg-panel focus:outline-none focus:border-ember transition-brand"
       defaultValue={searchParams.get("sortBy") ?? "relevant"}
       onChange={(e) => handleChange(e.target.value)}
       aria-label="Sort properties"

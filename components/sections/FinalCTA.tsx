@@ -5,20 +5,20 @@ import { siteConfig } from "@/lib/config/site";
 
 export default function FinalCTA() {
   return (
-    <section className="bg-brand-red py-24 sm:py-32">
+    <section className="py-28 sm:py-40">
       <Container>
         <Reveal className="grid items-start gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
-            <h2 className="font-display text-4xl leading-tight text-white sm:text-6xl">Buying, selling or just curious?</h2>
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-white/90">
-              Leave your name and the best way to reach you. I&apos;ll take it from there.
+            <h2 className="font-display text-5xl font-semibold leading-[0.95] text-snow sm:text-7xl">Let&apos;s talk.</h2>
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-snow/85">
+              Buying, selling or just curious what your place is worth? Leave your name and the best way to reach you.
             </p>
-            <a href={siteConfig.contact.phoneHref} className="mt-8 inline-block text-2xl font-semibold text-white hover:underline">
+            <a href={siteConfig.contact.phoneHref} className="mt-8 inline-block font-display text-3xl font-semibold text-snow hover:text-ember">
               {siteConfig.contact.phone}
             </a>
           </div>
-          <div className="rounded-sm bg-white p-6 sm:p-9">
-            <LeadForm topic="Home page" messagePlaceholder="I'm thinking of selling, looking to buy, or want to know what my place is worth..." />
+          <div className="rounded-sm border border-line bg-void/85 p-6 backdrop-blur-md sm:p-9">
+            <LeadForm topic="Home page" messagePlaceholder="I'm thinking of selling, or looking for a place near..." />
           </div>
         </Reveal>
       </Container>

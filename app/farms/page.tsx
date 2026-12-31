@@ -29,19 +29,19 @@ export default async function FarmsPage() {
           ))}
         </div>
       ) : (
-        <p className="mt-12 text-stone">
+        <p className="mt-12 text-ash">
           No farms to show right now. Leave me a note below and I&apos;ll let you know when one comes up.
         </p>
       )}
 
       <div id="farm-valuation" className="mt-24 grid scroll-mt-28 items-start gap-12 lg:grid-cols-2 lg:gap-20">
         <div>
-          <h2 className="font-display text-4xl leading-tight text-ink sm:text-5xl">Selling a farm, or looking for one?</h2>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone">
+          <h2 className="font-display text-4xl font-semibold leading-none text-snow sm:text-5xl">Selling a farm, or looking for one?</h2>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ash">
             Tell me a bit about it and I&apos;ll get back to you personally.
           </p>
         </div>
-        <div className="rounded-sm border border-fog bg-white p-6 sm:p-9">
+        <div className="rounded-sm border border-line bg-panel p-6 sm:p-9">
           <LeadForm
             topic="Farm"
             messageLabel="Tell me about the farm"

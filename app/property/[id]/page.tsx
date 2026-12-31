@@ -58,7 +58,7 @@ export default async function PropertyDetailPage({ params }: Props) {
     <div className="py-10 sm:py-14">
       <Container>
         <div className="flex flex-wrap items-center gap-2 mb-5">
-          <span className="bg-ink text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">
+          <span className="bg-void text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">
             {listing.status}
           </span>
           {listing.isSample && (
@@ -74,51 +74,51 @@ export default async function PropertyDetailPage({ params }: Props) {
 
             <div className="mt-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div>
-                <h1 className="font-display text-3xl sm:text-4xl text-ink">{formatPrice(listing.price)}</h1>
-                <p className="mt-2 text-base text-charcoal">{fullAddress}</p>
-                <p className="text-sm text-mist mt-1">
+                <h1 className="font-display font-semibold text-3xl sm:text-4xl text-snow">{formatPrice(listing.price)}</h1>
+                <p className="mt-2 text-base text-snow">{fullAddress}</p>
+                <p className="text-sm text-ash mt-1">
                   MLS® {listing.mlsNumber}
                   {listing.isSample && " (sample)"}
                 </p>
                 {listing.listingBrokerage && (
-                  <p className="mt-1 text-sm text-stone">Listed by {listing.listingBrokerage}</p>
+                  <p className="mt-1 text-sm text-ash">Listed by {listing.listingBrokerage}</p>
                 )}
                 {listing.listingUrl && (
-                  <a href={listing.listingUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-stone underline hover:text-brand-red">
+                  <a href={listing.listingUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-ash underline hover:text-ember">
                     View on REALTOR.ca
                   </a>
                 )}
               </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-fog py-6">
+            <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4 border-y border-line py-6">
               {stats.map(({ icon: Icon, label, value }) => (
                 <div key={label} className="flex items-center gap-3">
-                  <Icon size={20} className="text-brand-red shrink-0" />
+                  <Icon size={20} className="text-ember shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-ink">{value}</p>
-                    <p className="text-xs text-mist">{label}</p>
+                    <p className="text-sm font-semibold text-snow">{value}</p>
+                    <p className="text-xs text-ash">{label}</p>
                   </div>
                 </div>
               ))}
             </div>
 
             <section className="mt-8">
-              <h2 className="font-display text-2xl text-ink">Description</h2>
-              <p className="mt-3 text-stone leading-relaxed">{listing.description}</p>
+              <h2 className="font-display font-semibold text-2xl text-snow">Description</h2>
+              <p className="mt-3 text-ash leading-relaxed">{listing.description}</p>
             </section>
 
             {listing.featureGroups.length > 0 && (
               <section className="mt-8">
-                <h2 className="font-display text-2xl text-ink">Features</h2>
+                <h2 className="font-display font-semibold text-2xl text-snow">Features</h2>
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {listing.featureGroups.map((group) => (
                     <div key={group.title}>
-                      <p className="text-sm font-semibold text-ink mb-2">{group.title}</p>
+                      <p className="text-sm font-semibold text-snow mb-2">{group.title}</p>
                       <ul className="space-y-1.5">
                         {group.items.map((item) => (
-                          <li key={item} className="text-sm text-stone flex items-start gap-2">
-                            <span className="text-brand-red mt-1">•</span>
+                          <li key={item} className="text-sm text-ash flex items-start gap-2">
+                            <span className="text-ember mt-1">•</span>
                             {item}
                           </li>
                         ))}
@@ -131,16 +131,16 @@ export default async function PropertyDetailPage({ params }: Props) {
 
             {listing.rooms.length > 0 && (
               <section className="mt-8">
-                <h2 className="font-display text-2xl text-ink">Rooms</h2>
-                <div className="mt-4 border border-fog rounded-sm overflow-hidden">
+                <h2 className="font-display font-semibold text-2xl text-snow">Rooms</h2>
+                <div className="mt-4 border border-line rounded-sm overflow-hidden">
                   {listing.rooms.map((room, i) => (
                     <div
                       key={room.name + i}
-                      className="flex items-center justify-between px-4 py-3 text-sm border-b border-fog last:border-none odd:bg-white even:bg-paper"
+                      className="flex items-center justify-between px-4 py-3 text-sm border-b border-line last:border-none odd:bg-panel even:bg-void"
                     >
-                      <span className="font-medium text-charcoal">{room.name}</span>
-                      <span className="text-stone">{room.level}</span>
-                      <span className="text-mist">{room.dimensions ?? "—"}</span>
+                      <span className="font-medium text-snow">{room.name}</span>
+                      <span className="text-ash">{room.level}</span>
+                      <span className="text-ash">{room.dimensions ?? "—"}</span>
                     </div>
                   ))}
                 </div>
@@ -148,26 +148,25 @@ export default async function PropertyDetailPage({ params }: Props) {
             )}
 
             <section className="mt-8">
-              <h2 className="font-display text-2xl text-ink">Property Details</h2>
+              <h2 className="font-display font-semibold text-2xl text-snow">Property Details</h2>
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-sm">
                 <DetailRow label="Property Type" value={listing.propertyType} />
                 <DetailRow label="Listing Type" value={listing.listingType} />
                 <DetailRow label="Storeys" value={listing.storeys ?? "—"} />
                 <DetailRow label="Acreage" value={listing.acreage ? `${listing.acreage} acres` : "—"} />
-                <DetailRow label="Waterfront" value={listing.waterfront ? "Yes" : "No"} />
               </div>
             </section>
 
             <section className="mt-8">
-              <h2 className="font-display text-2xl text-ink flex items-center gap-2">
-                <Building2 size={20} className="text-brand-red" /> Location
+              <h2 className="font-display font-semibold text-2xl text-snow flex items-center gap-2">
+                <Building2 size={20} className="text-ember" /> Location
               </h2>
-              <p className="mt-2 text-sm text-stone">{fullAddress}</p>
+              <p className="mt-2 text-sm text-ash">{fullAddress}</p>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block font-semibold text-ink underline decoration-brand-red decoration-2 underline-offset-4 hover:text-brand-red"
+                className="mt-3 inline-block font-semibold text-snow underline decoration-ember decoration-2 underline-offset-4 hover:text-ember"
               >
                 Open in Google Maps
               </a>
@@ -175,9 +174,9 @@ export default async function PropertyDetailPage({ params }: Props) {
           </div>
 
           <div className="lg:col-span-1">
-            <div className="lg:sticky lg:top-28 bg-white border border-fog rounded-sm p-6">
-              <h2 className="font-display text-xl text-ink">Interested in this property?</h2>
-              <p className="mt-2 text-sm text-stone">
+            <div className="lg:sticky lg:top-28 bg-panel border border-line rounded-sm p-6">
+              <h2 className="font-display font-semibold text-xl text-snow">Interested in this property?</h2>
+              <p className="mt-2 text-sm text-ash">
                 Send a message and I&apos;ll follow up with you directly.
               </p>
               <div className="mt-5">
@@ -199,9 +198,9 @@ export default async function PropertyDetailPage({ params }: Props) {
 
 function DetailRow({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="flex justify-between border-b border-fog py-2">
-      <span className="text-stone">{label}</span>
-      <span className="font-medium text-charcoal">{value}</span>
+    <div className="flex justify-between border-b border-line py-2">
+      <span className="text-ash">{label}</span>
+      <span className="font-medium text-snow">{value}</span>
     </div>
   );
 }

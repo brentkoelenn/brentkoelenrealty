@@ -1,64 +1,64 @@
 import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/ui/Container";
-import Reveal from "@/components/motion/Reveal";
+import LitText from "@/components/motion/LitText";
+import ScrollProgress from "@/components/motion/ScrollProgress";
 import { siteConfig } from "@/lib/config/site";
 
 // Shows the intro video once siteConfig.aboutVideoId is filled in, and the
-// headshot until then.
+// portrait until then.
 export default function MeetBrent({ onAboutPage = false }: { onAboutPage?: boolean }) {
   const video = siteConfig.aboutVideoId;
   const Heading = onAboutPage ? "h1" : "h2";
+  const story =
+    "I grew up on a large pig farm. I know what a place means to the people who live and work on it, and I bring that to every home and farm I sell.";
 
   return (
-    <section className={onAboutPage ? "py-14 sm:py-20" : "bg-white py-24 sm:py-32"}>
+    <section className={onAboutPage ? "pt-10" : "pt-32 sm:pt-48"}>
       <Container>
-        <Reveal className={video ? "mx-auto max-w-4xl" : "grid items-center gap-10 lg:grid-cols-12 lg:gap-16"}>
-          {video ? (
-            <div className="relative aspect-video overflow-hidden rounded-sm bg-ink">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${video}`}
-                title="Meet Brent Koelen"
-                loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full"
-              />
-            </div>
-          ) : (
-            <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-fog bg-white lg:col-span-5">
+        <Heading className="font-display text-4xl font-semibold leading-none text-snow sm:text-6xl">Meet Brent</Heading>
+        {video && (
+          <div className="relative mt-10 aspect-video overflow-hidden rounded-sm bg-panel">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${video}`}
+              title="Meet Brent Koelen"
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full"
+            />
+          </div>
+        )}
+        <div className={video ? "mt-12 pb-24" : "mt-10 grid items-end gap-10 lg:grid-cols-12 lg:gap-16"}>
+          <div className={video ? "max-w-4xl" : "lg:col-span-7 lg:pb-24"}>
+            {onAboutPage ? (
+              <p className="text-2xl font-medium leading-snug text-snow sm:text-4xl">{story}</p>
+            ) : (
+              <LitText text={story} className="text-2xl font-medium leading-snug text-snow sm:text-[2.6rem]" />
+            )}
+            <p className="mt-10 max-w-xl text-lg leading-relaxed text-ash">
+              I&apos;m a Sales Representative with eXp Realty and The Kirstine-Ellis Group, working across Grey
+              Bruce in English and Dutch.
+            </p>
+            <p className="mt-8 flex flex-wrap gap-x-10 gap-y-4 text-lg font-semibold">
+              <a href={siteConfig.contact.phoneHref} className="text-snow underline decoration-ember decoration-2 underline-offset-8 hover:text-ember">{siteConfig.contact.phone}</a>
+              <Link href="/contact" className="text-snow underline decoration-ember decoration-2 underline-offset-8 hover:text-ember">Send me a message</Link>
+            </p>
+          </div>
+          {!video && (
+            <ScrollProgress mode="enter" className="portrait relative mx-auto aspect-[10/12] w-full max-w-md lg:col-span-5 lg:max-w-none">
+              <div className="portrait-glow" />
               <Image
-                src="/images/brand/brent-koelen-headshot.png"
+                src="/images/brand/brent-koelen-cutout.webp"
                 alt="Brent Koelen"
                 fill
                 priority={onAboutPage}
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="portrait-image object-contain object-bottom"
               />
-            </div>
+            </ScrollProgress>
           )}
-          <div className={video ? "mt-10" : "lg:col-span-7"}>
-            <Heading className="font-display text-4xl leading-tight text-ink sm:text-6xl">Meet Brent</Heading>
-            <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-stone">
-              <p>
-                I grew up on a large pig farm, so I know what a rural property means to the people
-                who live and work on it.
-              </p>
-              <p>
-                I&apos;m a Sales Representative with eXp Realty and The Kirstine-Ellis Group, helping people buy
-                and sell across Grey Bruce. I work in English and Dutch.
-              </p>
-            </div>
-            <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-lg">
-              <a href={siteConfig.contact.phoneHref} className="font-semibold text-ink underline decoration-brand-red decoration-2 underline-offset-8 hover:text-brand-red">
-                {siteConfig.contact.phone}
-              </a>
-              <Link href="/contact" className="font-semibold text-ink underline decoration-brand-red decoration-2 underline-offset-8 hover:text-brand-red">
-                Send me a message
-              </Link>
-            </p>
-          </div>
-        </Reveal>
+        </div>
       </Container>
     </section>
   );

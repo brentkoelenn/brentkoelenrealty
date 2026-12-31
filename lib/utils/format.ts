@@ -20,7 +20,6 @@ export const PROPERTY_TYPES = [
   "Farm",
   "Hobby Farm",
   "Vacant Land",
-  "Waterfront",
   "Cottage",
   "Investment",
   "Commercial",

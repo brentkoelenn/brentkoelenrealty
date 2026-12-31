@@ -1,5 +1,5 @@
 import Hero from "@/components/sections/Hero";
-import FeaturedListings from "@/components/sections/FeaturedListings";
+import ListingsRail from "@/components/sections/ListingsRail";
 import MeetBrent from "@/components/sections/MeetBrent";
 import FarmCTA from "@/components/sections/FarmCTA";
 import FinalCTA from "@/components/sections/FinalCTA";
@@ -10,7 +10,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <FeaturedListings />
+      <ListingsRail />
       <FarmCTA />
       <MeetBrent />
       <FinalCTA />

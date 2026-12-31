@@ -41,14 +41,14 @@ export default function Navbar() {
   return (
     <header className={clsx(
         "sticky top-0 z-50 border-b transition-colors duration-300",
-        clear ? "border-transparent bg-transparent" : "border-fog bg-white/95 backdrop-blur"
+        clear ? "border-transparent bg-transparent" : "border-line bg-void/80 backdrop-blur-md"
       )}>
       <Container className="flex items-center justify-between h-20">
         <Link href="/" className="flex flex-col leading-none group">
-          <span className={clsx("whitespace-nowrap font-display text-2xl font-medium", clear ? "text-white" : "text-ink")}>
+          <span className={clsx("whitespace-nowrap font-display text-xl font-semibold", "text-snow")}>
             Brent Koelen
           </span>
-          <span className={clsx("mt-1 whitespace-nowrap text-xs font-medium", clear ? "text-white/85" : "text-stone")}>
+          <span className={clsx("mt-1 whitespace-nowrap text-xs font-medium", "text-ash")}>
             REALTOR®, eXp Realty
           </span>
         </Link>
@@ -60,11 +60,7 @@ export default function Navbar() {
               href={link.href}
               className={clsx(
                 "whitespace-nowrap text-sm font-medium transition-brand",
-                clear
-                  ? "text-white hover:underline underline-offset-8"
-                  : pathname === link.href
-                    ? "text-brand-red"
-                    : "text-charcoal hover:text-brand-red"
+                pathname === link.href ? "text-ember" : "text-snow/85 hover:text-snow"
               )}
             >
               {link.label}
@@ -81,7 +77,7 @@ export default function Navbar() {
         <button
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
-          className={clsx("lg:hidden p-2", clear ? "text-white" : "text-ink")}
+          className={clsx("lg:hidden p-2", "text-snow")}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X size={26} /> : <Menu size={26} />}
@@ -89,15 +85,15 @@ export default function Navbar() {
       </Container>
 
       {open && (
-        <div className="lg:hidden border-t border-fog bg-white">
+        <div className="lg:hidden h-[calc(100dvh-5rem)] border-t border-line bg-void">
           <Container className="py-6 flex flex-col gap-1">
             {primaryNavLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={clsx(
-                  "py-3 text-base font-medium border-b border-fog/70 last:border-none",
-                  pathname === link.href ? "text-brand-red" : "text-charcoal"
+                  "py-4 text-2xl font-medium border-b border-line last:border-none",
+                  pathname === link.href ? "text-ember" : "text-snow"
                 )}
               >
                 {link.label}
@@ -106,7 +102,7 @@ export default function Navbar() {
             <Button href="/home-value" className="mt-5 w-full">
               What&apos;s My Home Worth?
             </Button>
-            <p className="mt-6 text-xs text-mist">
+            <p className="mt-6 text-xs text-ash">
               {siteConfig.agentName}, {siteConfig.agentTitle} · {siteConfig.brokerage}
             </p>
           </Container>

@@ -51,8 +51,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <div className="py-12 sm:py-16">
       <Container>
-        <h1 className="font-display text-3xl sm:text-4xl text-ink">Find Your Next Home</h1>
-        <p className="mt-3 text-stone max-w-2xl">
+        <h1 className="font-display font-semibold text-4xl sm:text-6xl leading-none text-snow">Find your next home</h1>
+        <p className="mt-3 text-ash max-w-2xl">
           Browse {isUsingSampleData ? "sample " : ""}listings across Hanover, Walkerton, Owen
           Sound, Kincardine, Port Elgin, Southampton, Sauble Beach and rural Grey Bruce &amp; Bruce
           County.
@@ -63,7 +63,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </div>
 
         <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <p className="text-sm font-medium text-charcoal">
+          <p className="text-sm font-medium text-snow">
             {results.length >= 100 ? "First 100" : results.length}{" "}
             {results.length === 1 ? "property" : "properties"} found
           </p>
@@ -79,9 +79,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             ))}
           </div>
         ) : (
-          <div className="mt-16 text-center py-16 border border-fog rounded-sm bg-white">
-            <p className="text-lg font-medium text-charcoal">No properties match your search.</p>
-            <p className="mt-2 text-sm text-stone">Try adjusting or clearing some filters.</p>
+          <div className="mt-16 text-center py-16 border border-line rounded-sm bg-panel">
+            <p className="text-lg font-medium text-snow">No properties match your search.</p>
+            <p className="mt-2 text-sm text-ash">Try adjusting or clearing some filters.</p>
           </div>
         )}
       </Container>

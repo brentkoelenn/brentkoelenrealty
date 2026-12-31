@@ -17,38 +17,38 @@ export default function ContactPage() {
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
           <div className="lg:col-span-2">
-            <h1 className="font-display text-4xl sm:text-6xl leading-tight text-ink">Let&apos;s talk.</h1>
-            <p className="mt-4 text-stone leading-relaxed">
+            <h1 className="font-display font-semibold text-5xl sm:text-7xl leading-none text-snow">Let&apos;s talk.</h1>
+            <p className="mt-4 text-ash leading-relaxed">
               Whether you have a quick question or are ready to get started, I&apos;d love to hear
               from you.
             </p>
 
             <div className="mt-8 space-y-4 text-lg">
               <div className="flex items-center gap-3">
-                <Phone size={17} className="text-brand-red" />
-                <a href={siteConfig.contact.phoneHref} className="text-charcoal hover:text-brand-red transition-brand">
+                <Phone size={17} className="text-ember" />
+                <a href={siteConfig.contact.phoneHref} className="text-snow hover:text-ember transition-brand">
                   {siteConfig.contact.phone}
                 </a>
               </div>
               <div className="flex items-center gap-3">
-                <Mail size={17} className="text-brand-red" />
-                <a href={siteConfig.contact.emailHref} className="text-charcoal hover:text-brand-red transition-brand">
+                <Mail size={17} className="text-ember" />
+                <a href={siteConfig.contact.emailHref} className="text-snow hover:text-ember transition-brand">
                   {siteConfig.contact.email}
                 </a>
               </div>
             </div>
 
             <div className="flex gap-4 mt-6">
-              <a href={siteConfig.contact.instagram} aria-label="Instagram" className="text-stone hover:text-brand-red transition-brand">
+              <a href={siteConfig.contact.instagram} aria-label="Instagram" className="text-ash hover:text-ember transition-brand">
                 <InstagramIcon size={20} />
               </a>
-              <a href={siteConfig.contact.facebook} aria-label="Facebook" className="text-stone hover:text-brand-red transition-brand">
+              <a href={siteConfig.contact.facebook} aria-label="Facebook" className="text-ash hover:text-ember transition-brand">
                 <FacebookIcon size={20} />
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-3 bg-white border border-fog rounded-sm p-6 sm:p-8">
+          <div className="lg:col-span-3 bg-panel border border-line rounded-sm p-6 sm:p-8">
             <LeadForm topic="Contact page" />
           </div>
         </div>

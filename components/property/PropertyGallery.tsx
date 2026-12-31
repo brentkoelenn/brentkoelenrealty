@@ -15,7 +15,7 @@ export default function PropertyGallery({
 
   return (
     <div>
-      <div className="relative aspect-[16/10] rounded-sm overflow-hidden bg-fog">
+      <div className="relative aspect-[16/10] rounded-sm overflow-hidden bg-panel">
         <Image
           src={photos[active]}
           alt={`${alt} — photo ${active + 1}`}
@@ -33,7 +33,7 @@ export default function PropertyGallery({
               onClick={() => setActive(i)}
               className={clsx(
                 "relative aspect-square rounded-sm overflow-hidden border-2 transition-brand",
-                active === i ? "border-brand-red" : "border-transparent opacity-80 hover:opacity-100"
+                active === i ? "border-ember" : "border-transparent opacity-80 hover:opacity-100"
               )}
               aria-label={`View photo ${i + 1}`}
             >

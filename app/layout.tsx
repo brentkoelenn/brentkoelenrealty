@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/public-sans/wght.css";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import FieldScene from "@/components/scene/FieldScene";
 import { siteConfig } from "@/lib/config/site";
 
-// Fonts are self-hosted from npm (Newsreader, Public Sans), so builds do not
+// Fonts are self-hosted from npm (Archivo), so builds do not
 // depend on Google Fonts being reachable.
 
 export const metadata: Metadata = {
@@ -40,7 +40,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full antialiased" data-scroll-behavior="smooth">
-      <body className="min-h-full flex flex-col bg-paper text-ink">
+      <body className="relative flex min-h-full flex-col">
+        <FieldScene />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
