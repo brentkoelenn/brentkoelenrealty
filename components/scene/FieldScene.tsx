@@ -82,13 +82,16 @@ export default function FieldScene() {
     let last = 0;
     let time = 0;
     let quietFor = 0;
+    let start = 0;
     const goal = { travel: 0, dawn: 0 };
     const now = { travel: 0, dawn: 0 };
 
     const readScroll = () => {
-      const room = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      goal.travel = still ? 0 : window.scrollY * 0.022;
-      goal.dawn = still ? 0.35 : Math.min(1, window.scrollY / room);
+      // On the home page the farmhouse comes first and covers this scene.
+      start = Number(document.documentElement.dataset.fieldsFrom ?? 0);
+      const room = Math.max(1, document.documentElement.scrollHeight - window.innerHeight - start);
+      goal.travel = still ? 0 : Math.max(0, window.scrollY - start) * 0.022;
+      goal.dawn = still ? 0.35 : Math.min(1, Math.max(0, window.scrollY - start) / room);
     };
 
     const draw = () => {
@@ -127,6 +130,7 @@ export default function FieldScene() {
     };
     const wake = () => {
       readScroll();
+      if (start && window.scrollY < start - window.innerHeight * 1.2) return;
       quietFor = 0;
       if (still) {
         Object.assign(now, goal);

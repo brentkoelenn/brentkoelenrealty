@@ -21,12 +21,14 @@ export default function LeadForm({
   messageLabel = "How can I help?",
   messagePlaceholder,
   buttonLabel = "Send Message",
+  compact = false,
 }: {
   topic: string;
   property?: string;
   messageLabel?: string;
   messagePlaceholder?: string;
   buttonLabel?: string;
+  compact?: boolean;
 }) {
   const id = useId();
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -77,7 +79,7 @@ export default function LeadForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className={compact ? "space-y-3" : "space-y-5"}>
       <div>
         <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
         <TextInput id={`${id}-name`} name="name" autoComplete="name" required maxLength={120} />
@@ -100,7 +102,7 @@ export default function LeadForm({
       </div>
       <div>
         <FieldLabel htmlFor={`${id}-message`}>{messageLabel}</FieldLabel>
-        <TextArea id={`${id}-message`} name="message" rows={5} maxLength={4000} placeholder={messagePlaceholder} />
+        <TextArea id={`${id}-message`} name="message" rows={compact ? 3 : 5} maxLength={4000} placeholder={messagePlaceholder} />
       </div>
 
       {/* Spam trap: hidden from people, filled in by bots. */}

@@ -91,6 +91,34 @@ body {
   transform-origin: 50% 0;
 }
 
+/* The notepad on the kitchen table: dark-on-paper version of the form colours */
+.paper {
+  --color-snow: #211a15;
+  --color-ash: #63594e;
+  --color-panel: #fffaf0;
+  --color-line: #cbbfa9;
+  --color-ember: #a51f16;
+  color-scheme: light;
+  color: var(--color-snow);
+  background: linear-gradient(#a33a2b 0 1.1rem, transparent 1.1rem),
+    repeating-linear-gradient(#f5ecd6 0 1.7rem, #d9d3c4 1.7rem calc(1.7rem + 1px));
+  border-radius: 3px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.4);
+  transform-origin: 50% 70%;
+}
+.tv-player iframe {
+  width: 100%;
+  height: 100%;
+}
+@keyframes hint-bob {
+  50% {
+    transform: translateY(5px);
+  }
+}
+.hint-bob {
+  animation: hint-bob 1.6s ease-in-out infinite;
+}
+
 /* Words light up with scroll */
 .lit-word {
   opacity: clamp(0.18, calc(0.18 + (var(--p, 1) * 1.25 - var(--at)) * 7), 1);

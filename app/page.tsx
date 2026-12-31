@@ -1,15 +1,11 @@
-import Hero from "@/components/sections/Hero";
-import MeetBrent from "@/components/sections/MeetBrent";
+import FarmhouseJourney from "@/components/farmhouse/FarmhouseJourney";
 import FarmCTA from "@/components/sections/FarmCTA";
-import ContactSection from "@/components/sections/ContactSection";
-import IntroVideo from "@/components/sections/IntroVideo";
+import MeetBrent from "@/components/sections/MeetBrent";
 
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <IntroVideo />
-      <ContactSection />
+      <FarmhouseJourney />
       <FarmCTA />
       <MeetBrent />
     </>
