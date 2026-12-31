@@ -1,28 +1,20 @@
 import { listingService, isUsingSampleData } from "@/lib/listings/listingService";
 import { safeListingCall } from "@/lib/listings/safeFetch";
 import PropertyCard from "@/components/property/PropertyCard";
-import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
-
-export const revalidate = 900; // 15 minutes — keeps real DDF listings fresh
 
 export default async function FeaturedListings() {
   const listings = await safeListingCall(() => listingService.getFeaturedListings(6), []);
 
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-24 sm:py-32">
       <Container>
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
-          <SectionHeading
-            eyebrow="Featured Properties"
-            title="Recently Listed in Grey Bruce"
-            subtitle={
-              isUsingSampleData
-                ? "A sample of the kind of properties you'll find across Grey Bruce and Bruce County."
-                : "Recently listed properties across Grey Bruce and Bruce County."
-            }
-          />
+          <div>
+            <h2 className="font-display text-4xl leading-tight text-ink sm:text-6xl">New on the market</h2>
+            {isUsingSampleData && <p className="mt-4 text-stone">Sample listings, for preview only.</p>}
+          </div>
           <Button href="/search" variant="outline" className="shrink-0">
             View All Listings
           </Button>

@@ -1,28 +1,31 @@
 import { Metadata } from "next";
 import Container from "@/components/ui/Container";
-import BuyerLeadForm from "@/components/forms/BuyerLeadForm";
+import PageIntro from "@/components/ui/PageIntro";
+import LeadForm from "@/components/forms/LeadForm";
+import Button from "@/components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Buy a Home in Grey Bruce & Bruce County",
-  description:
-    "Let's find your next home in Grey Bruce or Bruce County, Ontario. Tell Brent Koelen what you're looking for and get matched with the right properties.",
+  description: "Tell Brent Koelen what you're looking for in Grey Bruce or Bruce County, Ontario, and he'll help you find it.",
 };
 
 export default function BuyersPage() {
   return (
-    <div className="py-14 sm:py-20">
-      <Container className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-red mb-3">For Buyers</p>
-        <h1 className="font-display text-3xl sm:text-4xl text-ink">Let&apos;s Find Your Next Home.</h1>
-        <p className="mt-4 text-stone leading-relaxed max-w-xl">
-          Tell me a bit about what you&apos;re looking for and where — I&apos;ll follow up with
-          properties that fit, including ones that may not be posted online yet.
-        </p>
-
-        <div className="mt-10 bg-white border border-fog rounded-sm p-6 sm:p-8">
-          <BuyerLeadForm />
-        </div>
-      </Container>
-    </div>
+    <Container className="grid items-start gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-20">
+      <div>
+        <PageIntro title="Let's find your next home.">
+          Tell me what you have in mind and I&apos;ll follow up with properties that fit.
+        </PageIntro>
+        <Button href="/search" variant="outline" className="mt-8">Browse Homes for Sale</Button>
+      </div>
+      <div className="rounded-sm border border-fog bg-white p-6 sm:p-9">
+        <LeadForm
+          topic="Looking to buy"
+          messageLabel="What are you looking for?"
+          messagePlaceholder="Town, budget, number of bedrooms, when you'd like to move..."
+          buttonLabel="Help Me Find a Home"
+        />
+      </div>
+    </Container>
   );
 }

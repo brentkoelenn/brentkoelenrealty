@@ -1,6 +1,7 @@
 import { Listing, ListingSearchParams } from "./types";
 import { sampleListings } from "./sampleData";
 import { ListingService } from "./listingService";
+import { isFarmland } from "./farmland";
 
 // ============================================================================
 // SAMPLE LISTING SERVICE
@@ -25,14 +26,10 @@ async function getFeaturedListings(count = 6): Promise<Listing[]> {
     .slice(0, count);
 }
 
-async function getListingsByCity(city: string): Promise<Listing[]> {
-  const normalized = city.toLowerCase();
-  return sampleListings.filter((l) => l.city.toLowerCase().includes(normalized));
-}
-
-async function getListingsByPropertyTypes(types: string[]): Promise<Listing[]> {
-  const normalized = types.map((t) => t.toLowerCase());
-  return sampleListings.filter((l) => normalized.includes(l.propertyType.toLowerCase()));
+async function getFarmListings(): Promise<Listing[]> {
+  return sampleListings.filter((l) =>
+    isFarmland({ propertyType: l.propertyType, acreage: l.acreage, remarks: l.description })
+  );
 }
 
 async function searchListings(params: ListingSearchParams): Promise<Listing[]> {
@@ -109,6 +106,5 @@ export const sampleListingService: ListingService = {
   getListingById,
   searchListings,
   getFeaturedListings,
-  getListingsByCity,
-  getListingsByPropertyTypes,
+  getFarmListings,
 };

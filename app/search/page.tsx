@@ -5,13 +5,12 @@ import { ListingSearchParams } from "@/lib/listings/types";
 import PropertyCard from "@/components/property/PropertyCard";
 import SearchBar from "@/components/search/SearchBar";
 import SortSelect from "@/components/search/SortSelect";
-import SaveSearchButton from "@/components/search/SaveSearchButton";
 import Container from "@/components/ui/Container";
 
 export const metadata: Metadata = {
   title: "Search Homes for Sale in Grey Bruce & Bruce County",
   description:
-    "Search homes, farms, and waterfront properties for sale across Grey Bruce and Bruce County, Ontario — including Hanover, Walkerton, Owen Sound, Kincardine and more.",
+    "Search homes, farms and land for sale across Grey Bruce and Bruce County, Ontario — including Hanover, Walkerton, Owen Sound, Kincardine and more.",
 };
 
 type SearchPageProps = {
@@ -65,11 +64,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
         <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <p className="text-sm font-medium text-charcoal">
-            {results.length} {results.length === 1 ? "Property" : "Properties"} Found
+            {results.length >= 100 ? "First 100" : results.length}{" "}
+            {results.length === 1 ? "property" : "properties"} found
           </p>
           <div className="flex items-center gap-3">
             <SortSelect />
-            <SaveSearchButton />
           </div>
         </div>
 

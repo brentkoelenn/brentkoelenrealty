@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal, Search } from "lucide-react";
 import { PROPERTY_TYPES } from "@/lib/utils/format";
-import { communityList } from "@/lib/config/site";
+import { searchTowns } from "@/lib/config/site";
 import Button from "@/components/ui/Button";
 import clsx from "clsx";
 
@@ -59,14 +59,14 @@ export default function SearchBar({ compact = false }: { compact?: boolean }) {
         <div className="lg:col-span-2">
           <label className={labelClass}>Location</label>
           <input
-            list="community-list"
+            list="town-list"
             className={inputClass}
             placeholder="Town, address, or postal code"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
-          <datalist id="community-list">
-            {communityList.map((c) => (
+          <datalist id="town-list">
+            {searchTowns.map((c) => (
               <option key={c} value={c} />
             ))}
           </datalist>

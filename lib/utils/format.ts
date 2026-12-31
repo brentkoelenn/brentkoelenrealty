@@ -1,4 +1,6 @@
 export function formatPrice(price: number): string {
+  // Rentals come through the feed without a sale price.
+  if (!price) return "Contact for price";
   return new Intl.NumberFormat("en-CA", {
     style: "currency",
     currency: "CAD",
@@ -21,4 +23,5 @@ export const PROPERTY_TYPES = [
   "Waterfront",
   "Cottage",
   "Investment",
+  "Commercial",
 ] as const;

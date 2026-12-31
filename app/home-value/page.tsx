@@ -1,53 +1,30 @@
 import { Metadata } from "next";
 import Container from "@/components/ui/Container";
-import HomeValueForm from "@/components/forms/HomeValueForm";
-import { CheckCircle2 } from "lucide-react";
+import PageIntro from "@/components/ui/PageIntro";
+import LeadForm from "@/components/forms/LeadForm";
 
 export const metadata: Metadata = {
-  title: "What's My Home Worth? | Free Home Valuation",
-  description:
-    "Get a personalized opinion of value for your home in Grey Bruce or Bruce County, Ontario from REALTOR® Brent Koelen.",
+  title: "What's My Home Worth? | Free Opinion of Value",
+  description: "Get a personal opinion of value for your home in Grey Bruce or Bruce County, Ontario from REALTOR® Brent Koelen.",
 };
-
-const points = [
-  "Local market knowledge across Grey Bruce & Bruce County",
-  "A personalized review — not an automated estimate",
-  "No obligation to list",
-];
 
 export default function HomeValuePage() {
   return (
-    <div className="py-14 sm:py-20">
-      <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
-          <div className="lg:col-span-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-red mb-3">For Sellers</p>
-            <h1 className="font-display text-3xl sm:text-4xl text-ink">What&apos;s Your Home Worth?</h1>
-            <p className="mt-4 text-stone leading-relaxed">
-              Get a personalized opinion of value based on your property, location and current
-              market conditions.
-            </p>
-
-            <ul className="mt-8 space-y-3">
-              {points.map((p) => (
-                <li key={p} className="flex items-start gap-3 text-sm text-charcoal">
-                  <CheckCircle2 size={18} className="text-brand-red shrink-0 mt-0.5" />
-                  {p}
-                </li>
-              ))}
-            </ul>
-
-            <p className="mt-8 text-xs text-mist leading-relaxed">
-              This tool does not generate an automatic appraisal or instant estimate. Brent
-              personally reviews every submission and follows up with a considered opinion of value.
-            </p>
-          </div>
-
-          <div className="lg:col-span-3 bg-white border border-fog rounded-sm p-6 sm:p-8">
-            <HomeValueForm />
-          </div>
-        </div>
-      </Container>
-    </div>
+    <Container className="grid items-start gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-20">
+      <PageIntro title="What's your home worth?">
+        <p>
+          I look at your home and recent local sales myself, then give you an opinion of value. It&apos;s
+          free, it&apos;s not an automated estimate, and there&apos;s no obligation to list.
+        </p>
+      </PageIntro>
+      <div className="rounded-sm border border-fog bg-white p-6 sm:p-9">
+        <LeadForm
+          topic="Opinion of value"
+          messageLabel="Tell me about your home"
+          messagePlaceholder="The address, and anything you'd like me to know"
+          buttonLabel="Get My Home Value"
+        />
+      </div>
+    </Container>
   );
 }

@@ -4,7 +4,7 @@ import { listingService, isUsingSampleData } from "@/lib/listings/listingService
 import { formatPrice, formatNumber } from "@/lib/utils/format";
 import Container from "@/components/ui/Container";
 import PropertyGallery from "@/components/property/PropertyGallery";
-import PropertyInquiryForm from "@/components/forms/PropertyInquiryForm";
+import LeadForm from "@/components/forms/LeadForm";
 import { Bed, Bath, Ruler, Car, Calendar, LandPlot, Building2 } from "lucide-react";
 
 type Props = { params: Promise<{ id: string }> };
@@ -80,6 +80,14 @@ export default async function PropertyDetailPage({ params }: Props) {
                   MLS® {listing.mlsNumber}
                   {listing.isSample && " (sample)"}
                 </p>
+                {listing.listingBrokerage && (
+                  <p className="mt-1 text-sm text-stone">Listed by {listing.listingBrokerage}</p>
+                )}
+                {listing.listingUrl && (
+                  <a href={listing.listingUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm text-stone underline hover:text-brand-red">
+                    View on REALTOR.ca
+                  </a>
+                )}
               </div>
             </div>
 
@@ -94,11 +102,6 @@ export default async function PropertyDetailPage({ params }: Props) {
                 </div>
               ))}
             </div>
-
-            <section className="mt-10">
-              <h2 className="font-display text-2xl text-ink">Overview</h2>
-              <p className="mt-3 text-stone leading-relaxed">{listing.headline}</p>
-            </section>
 
             <section className="mt-8">
               <h2 className="font-display text-2xl text-ink">Description</h2>
@@ -152,7 +155,6 @@ export default async function PropertyDetailPage({ params }: Props) {
                 <DetailRow label="Storeys" value={listing.storeys ?? "—"} />
                 <DetailRow label="Acreage" value={listing.acreage ? `${listing.acreage} acres` : "—"} />
                 <DetailRow label="Waterfront" value={listing.waterfront ? "Yes" : "No"} />
-                <DetailRow label="Listing Brokerage" value={listing.listingBrokerage} />
               </div>
             </section>
 
@@ -161,9 +163,14 @@ export default async function PropertyDetailPage({ params }: Props) {
                 <Building2 size={20} className="text-brand-red" /> Location
               </h2>
               <p className="mt-2 text-sm text-stone">{fullAddress}</p>
-              <div className="mt-4 aspect-[16/7] bg-fog rounded-sm flex items-center justify-center text-mist text-sm">
-                [Map placeholder — will show property location]
-              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block font-semibold text-ink underline decoration-brand-red decoration-2 underline-offset-4 hover:text-brand-red"
+              >
+                Open in Google Maps
+              </a>
             </section>
           </div>
 
@@ -174,7 +181,13 @@ export default async function PropertyDetailPage({ params }: Props) {
                 Send a message and I&apos;ll follow up with you directly.
               </p>
               <div className="mt-5">
-                <PropertyInquiryForm propertyId={listing.id} propertyAddress={fullAddress} />
+                <LeadForm
+                  topic="Property inquiry"
+                  property={`${fullAddress} (MLS® ${listing.mlsNumber})`}
+                  messageLabel="Message"
+                  messagePlaceholder="Ask a question or suggest a time to see it"
+                  buttonLabel="Ask About This Property"
+                />
               </div>
             </div>
           </div>

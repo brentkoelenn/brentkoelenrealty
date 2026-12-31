@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/public-sans/wght.css";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { siteConfig } from "@/lib/config/site";
 
-// NOTE: This project intentionally uses a system font stack (defined in
-// globals.css) instead of next/font/google, since that requires a live
-// connection to fonts.googleapis.com at build time — which isn't guaranteed
-// in every hosting/CI environment. System fonts also load instantly with
-// zero extra network requests. If Brent wants a custom Google Font later
-// (e.g. Fraunces for headings), reintroducing next/font/google is a small,
-// self-contained change in this file plus globals.css.
+// Fonts are self-hosted from npm (Newsreader, Public Sans), so builds do not
+// depend on Google Fonts being reachable.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
@@ -19,7 +16,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.agentName}, ${siteConfig.agentTitle}`,
   },
   description:
-    "Brent Koelen is a REALTOR® with eXp Realty serving Grey Bruce and Bruce County, Ontario — including Hanover, Walkerton, Owen Sound, Kincardine, Port Elgin, Southampton and Sauble Beach. Search homes, farms, and waterfront properties.",
+    "Brent Koelen is a REALTOR® with eXp Realty serving Grey Bruce and Bruce County, Ontario — including Hanover, Walkerton, Owen Sound, Kincardine, Port Elgin, Southampton and Sauble Beach. Search homes, farms and farmland.",
   keywords: [
     "real estate Grey Bruce",
     "Grey Bruce realtor",
@@ -28,13 +25,12 @@ export const metadata: Metadata = {
     "real estate Hanover Ontario",
     "homes for sale Walkerton Ontario",
     "farms for sale Bruce County",
-    "waterfront homes Bruce County",
-    "cottages for sale Sauble Beach",
+    "farmland for sale Grey County",
   ],
   openGraph: {
     title: `${siteConfig.agentName} | ${siteConfig.agentTitle} in Grey Bruce & Bruce County`,
     description:
-      "Search homes, farms, and waterfront properties across Grey Bruce and Bruce County, Ontario with REALTOR® Brent Koelen, eXp Realty.",
+      "Search homes, farms and farmland across Grey Bruce and Bruce County, Ontario with REALTOR® Brent Koelen, eXp Realty.",
     siteName: siteConfig.siteName,
     locale: "en_CA",
     type: "website",
@@ -43,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" data-scroll-behavior="smooth">
       <body className="min-h-full flex flex-col bg-paper text-ink">
         <Navbar />
         <main className="flex-1">{children}</main>

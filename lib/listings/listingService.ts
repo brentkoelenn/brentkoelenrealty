@@ -6,7 +6,7 @@ import { ddfListingService } from "./ddfListingService";
 // LISTING SERVICE — THE SINGLE SOURCE OF TRUTH FOR LISTING DATA
 // ----------------------------------------------------------------------------
 // Every page/component (search page, property cards, property detail page,
-// homepage featured listings, community pages, farms/waterfront pages) must
+// homepage featured listings, farms page) must
 // import listing data from HERE and nowhere else.
 //
 // This automatically switches from sample data to real CREA DDF® listings
@@ -22,8 +22,7 @@ export interface ListingService {
   getListingById: (id: string) => Promise<Listing | null>;
   searchListings: (params: ListingSearchParams) => Promise<Listing[]>;
   getFeaturedListings: (count?: number) => Promise<Listing[]>;
-  getListingsByCity: (city: string) => Promise<Listing[]>;
-  getListingsByPropertyTypes: (types: string[]) => Promise<Listing[]>;
+  getFarmListings: () => Promise<Listing[]>;
 }
 
 export const isUsingSampleData = !(process.env.DDF_CLIENT_ID && process.env.DDF_CLIENT_SECRET);

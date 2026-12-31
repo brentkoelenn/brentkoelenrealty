@@ -11,7 +11,12 @@ export const siteConfig = {
   team: "The Kirstine-Ellis Group",
   region: "Grey Bruce / Bruce County, Ontario",
   siteName: "Brent Koelen Real Estate",
-  siteUrl: "https://www.example.com", // TODO: replace with real domain before launch
+  // Netlify sets URL to the site's main address (the custom domain once added).
+  siteUrl: process.env.URL ?? "https://brentkoelenrealty-gl3c.vercel.app",
+
+  // Paste the YouTube video ID here to replace the photo in "Meet Brent",
+  // e.g. for https://youtu.be/abc123XYZ use "abc123XYZ".
+  aboutVideoId: "" as string,
 
   contact: {
     phone: "519-270-1626",
@@ -25,9 +30,8 @@ export const siteConfig = {
   },
 
   disclosures: {
-    // TODO: Replace with Brent's real brokerage/regulatory disclosure text.
-    brokerage:
-      "[Brokerage disclosure text goes here — provided by eXp Realty / RECO requirements]",
+    // Paste the exact wording from eXp Realty here. Nothing shows while empty.
+    brokerage: "" as string,
     trademark:
       "REALTOR® is a registered trademark of REALTOR® Canada Inc., licensed to CREA. Used under license.",
     mlsDisclaimer:
@@ -44,33 +48,22 @@ export const primaryNavLinks: NavLink[] = [
   { label: "Buy", href: "/buyers" },
   { label: "Sell", href: "/home-value" },
   { label: "Search Homes", href: "/search" },
-  { label: "Farms & Acreage", href: "/farms" },
-  { label: "Waterfront", href: "/waterfront" },
-  { label: "Communities", href: "/communities" },
+  { label: "Farms & Farmland", href: "/farms" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
-export const footerNavLinks: NavLink[] = [
-  { label: "Buy", href: "/buyers" },
-  { label: "Sell", href: "/home-value" },
-  { label: "Search Homes", href: "/search" },
-  { label: "Farms & Acreage", href: "/farms" },
-  { label: "Waterfront", href: "/waterfront" },
-  { label: "Communities", href: "/communities" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
-export const communityList = [
+// Suggestions in the search box.
+export const searchTowns = [
   "Hanover",
   "Walkerton",
-  "Owen Sound",
   "Chesley",
+  "Durham",
+  "Owen Sound",
   "Kincardine",
   "Port Elgin",
   "Southampton",
   "Sauble Beach",
-  "Grey Bruce",
-  "Bruce County",
+  "Markdale",
+  "Meaford",
 ] as const;

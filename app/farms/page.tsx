@@ -1,84 +1,54 @@
 import { Metadata } from "next";
 import Container from "@/components/ui/Container";
-import SectionHeading from "@/components/ui/SectionHeading";
+import PageIntro from "@/components/ui/PageIntro";
 import PropertyCard from "@/components/property/PropertyCard";
-import FarmValuationForm from "@/components/forms/FarmValuationForm";
-import { listingService, isUsingSampleData } from "@/lib/listings/listingService";
+import LeadForm from "@/components/forms/LeadForm";
+import { listingService } from "@/lib/listings/listingService";
 import { safeListingCall } from "@/lib/listings/safeFetch";
 
 export const metadata: Metadata = {
-  title: "Farms & Acreage for Sale in Grey Bruce & Bruce County",
-  description:
-    "Browse farms, hobby farms, and acreage for sale across Grey Bruce and Bruce County, Ontario. Rural and agricultural property expertise from REALTOR® Brent Koelen.",
+  title: "Farms & Farmland for Sale in Grey Bruce & Bruce County",
+  description: "Browse farms and farmland for sale across Grey Bruce and Bruce County, Ontario with REALTOR® Brent Koelen.",
 };
 
 export const revalidate = 900;
 
-const categories = [
-  "Farms",
-  "Hobby Farms",
-  "Dairy Farms",
-  "Beef / Cow-Calf Farms",
-  "Cash Crop Farms",
-  "Mixed Farms",
-  "Rural Residential",
-  "Vacant Agricultural Land",
-  "Acreage",
-];
-
 export default async function FarmsPage() {
-  const listings = await safeListingCall(
-    () => listingService.getListingsByPropertyTypes(["Farm", "Hobby Farm", "Vacant Land"]),
-    []
-  );
+  const listings = await safeListingCall(() => listingService.getFarmListings(), []);
 
   return (
-    <div className="py-14 sm:py-20">
-      <Container>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-red mb-3">Rural &amp; Agricultural</p>
-        <h1 className="font-display text-3xl sm:text-4xl text-ink">Farms &amp; Acreage</h1>
-        <p className="mt-4 text-stone leading-relaxed max-w-2xl">
-          Grey Bruce and Bruce County are farm country. From cash crop operations to hobby farms and
-          vacant agricultural land, I work with rural buyers and sellers across the region.
-        </p>
+    <Container className="py-14 sm:py-20">
+      <PageIntro title="Farms & farmland">
+        Working farms and farmland for sale across Grey Bruce, largest first.
+      </PageIntro>
 
-        <div className="mt-8 flex flex-wrap gap-2">
-          {categories.map((c) => (
-            <span key={c} className="text-xs font-medium text-charcoal bg-white border border-fog rounded-full px-3.5 py-1.5">
-              {c}
-            </span>
+      {listings.length > 0 ? (
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+          {listings.map((listing) => (
+            <PropertyCard key={listing.id} listing={listing} />
           ))}
         </div>
+      ) : (
+        <p className="mt-12 text-stone">
+          No farms to show right now. Leave me a note below and I&apos;ll let you know when one comes up.
+        </p>
+      )}
 
-        <div className="mt-14">
-          <SectionHeading
-            eyebrow={isUsingSampleData ? "Sample Listings" : "Listings"}
-            title="Farm & Acreage Properties"
+      <div id="farm-valuation" className="mt-24 grid scroll-mt-28 items-start gap-12 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h2 className="font-display text-4xl leading-tight text-ink sm:text-5xl">Selling a farm, or looking for one?</h2>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone">
+            Tell me a bit about it and I&apos;ll get back to you personally.
+          </p>
+        </div>
+        <div className="rounded-sm border border-fog bg-white p-6 sm:p-9">
+          <LeadForm
+            topic="Farm"
+            messageLabel="Tell me about the farm"
+            messagePlaceholder="Location, acreage, buildings, or what you're looking for"
           />
-          {listings.length > 0 ? (
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {listings.map((listing) => (
-                <PropertyCard key={listing.id} listing={listing} />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-8 text-sm text-stone">No farm or acreage listings available right now.</p>
-          )}
         </div>
-
-        <div id="farm-valuation" className="mt-20 grid grid-cols-1 lg:grid-cols-5 gap-12 scroll-mt-24">
-          <div className="lg:col-span-2">
-            <h2 className="font-display text-3xl text-ink">Thinking of Selling Your Farm?</h2>
-            <p className="mt-4 text-stone leading-relaxed">
-              Let&apos;s talk about your property, your goals and what the current market may
-              support.
-            </p>
-          </div>
-          <div className="lg:col-span-3 bg-white border border-fog rounded-sm p-6 sm:p-8">
-            <FarmValuationForm />
-          </div>
-        </div>
-      </Container>
-    </div>
+      </div>
+    </Container>
   );
 }

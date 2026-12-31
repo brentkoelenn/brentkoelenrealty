@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Old pages that may still be bookmarked or in Google.
+  async redirects() {
+    return [
+      { source: "/waterfront", destination: "/search?waterfrontOnly=true", permanent: true },
+      { source: "/communities/:path*", destination: "/search", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {

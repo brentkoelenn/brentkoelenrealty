@@ -1,18 +1,18 @@
 import Hero from "@/components/sections/Hero";
-import ValueProps from "@/components/sections/ValueProps";
 import FeaturedListings from "@/components/sections/FeaturedListings";
+import MeetBrent from "@/components/sections/MeetBrent";
 import FarmCTA from "@/components/sections/FarmCTA";
-import CommunitiesStrip from "@/components/sections/CommunitiesStrip";
 import FinalCTA from "@/components/sections/FinalCTA";
+
+export const revalidate = 900;
 
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <ValueProps />
       <FeaturedListings />
       <FarmCTA />
-      <CommunitiesStrip />
+      <MeetBrent />
       <FinalCTA />
     </>
   );

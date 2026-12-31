@@ -14,8 +14,8 @@
   --color-brand-red-dark: #8f1c16;
   --color-brand-red-light: #fdeceb;
 
-  --font-sans: "Helvetica Neue", Arial, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: Georgia, "Times New Roman", ui-serif, serif;
+  --font-sans: "Public Sans Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -30,6 +30,8 @@ body {
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* Subtle, non-flashy transitions used throughout */
@@ -56,4 +58,22 @@ body {
 
 .animate-fade-up {
   animation: fade-up 0.6s ease both;
+}
+
+/* Scroll reveals, driven by components/motion/Reveal.tsx */
+[data-reveal] {
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-reveal="waiting"] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up {
+    animation: none;
+  }
 }

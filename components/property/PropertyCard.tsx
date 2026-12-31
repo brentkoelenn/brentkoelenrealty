@@ -1,16 +1,10 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { Bed, Bath, Ruler, Heart } from "lucide-react";
+import { Bed, Bath, Ruler, LandPlot } from "lucide-react";
 import { Listing } from "@/lib/listings/types";
 import { formatPrice, formatNumber } from "@/lib/utils/format";
-import clsx from "clsx";
 
 export default function PropertyCard({ listing }: { listing: Listing }) {
-  const [saved, setSaved] = useState(false);
-
   return (
     <div className="group bg-white border border-fog rounded-sm overflow-hidden transition-brand hover:shadow-lg hover:-translate-y-0.5">
       <div className="relative aspect-[4/3] overflow-hidden">
@@ -26,7 +20,7 @@ export default function PropertyCard({ listing }: { listing: Listing }) {
 
         <div className="absolute top-3 left-3 flex gap-2">
           <span className="bg-ink text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">
-            {listing.status}
+            {listing.listingType === "For Lease" ? "For lease" : listing.status}
           </span>
           {listing.isSample && (
             <span className="bg-brand-red text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">
@@ -35,19 +29,6 @@ export default function PropertyCard({ listing }: { listing: Listing }) {
           )}
         </div>
 
-        <button
-          aria-label={saved ? "Remove from favourites" : "Save to favourites"}
-          onClick={(e) => {
-            e.preventDefault();
-            setSaved((v) => !v);
-          }}
-          className="absolute top-3 right-3 h-9 w-9 flex items-center justify-center rounded-full bg-white/90 hover:bg-white transition-brand"
-        >
-          <Heart
-            size={17}
-            className={clsx(saved ? "fill-brand-red text-brand-red" : "text-charcoal")}
-          />
-        </button>
       </div>
 
       <Link href={`/property/${listing.id}`} className="block p-5">
@@ -66,6 +47,11 @@ export default function PropertyCard({ listing }: { listing: Listing }) {
           {listing.bathrooms > 0 && (
             <span className="flex items-center gap-1.5">
               <Bath size={16} className="text-brand-red" /> {listing.bathrooms}
+            </span>
+          )}
+          {listing.acreage !== null && listing.acreage >= 2 && (
+            <span className="flex items-center gap-1.5">
+              <LandPlot size={16} className="text-brand-red" /> {formatNumber(Math.round(listing.acreage))} acres
             </span>
           )}
           {listing.squareFeet && (

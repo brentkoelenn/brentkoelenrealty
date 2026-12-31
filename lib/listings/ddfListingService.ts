@@ -1,5 +1,6 @@
 import { Listing, ListingSearchParams, PropertyType, ListingStatus } from "./types";
 import { ListingService } from "./listingService";
+import { isFarmland, parseAcreage } from "./farmland";
 
 // ============================================================================
 // DDF LISTING SERVICE
@@ -74,40 +75,52 @@ async function ddfFetch(path: string): Promise<{ value: DdfProperty[] } & Record
 interface DdfProperty {
   ListingKey?: string;
   ListingId?: string;
+  ListingURL?: string;
+  ListOfficeKey?: string;
   UnparsedAddress?: string;
   StreetNumber?: string;
   StreetName?: string;
+  SubdivisionName?: string;
   City?: string;
   StateOrProvince?: string;
   PostalCode?: string;
   Latitude?: number;
   Longitude?: number;
   ListPrice?: number;
+  LeaseAmount?: number;
+  TotalActualRent?: number;
   StandardStatus?: string;
-  MlsStatus?: string;
-  TransactionType?: string;
-  PropertyType?: string;
   PropertySubType?: string;
   BedroomsTotal?: number;
   BathroomsTotalInteger?: number;
   LivingArea?: number;
   LotSizeArea?: number;
   LotSizeUnits?: string;
-  GarageSpaces?: number;
-  StoriesTotal?: number;
+  LotSizeDimensions?: string;
+  Zoning?: string;
+  ZoningDescription?: string;
+  ParkingFeatures?: string[];
+  Stories?: number;
   YearBuilt?: number;
-  WaterfrontYN?: boolean;
+  WaterfrontFeatures?: string[];
+  WaterBodyName?: string;
   PublicRemarks?: string;
   Media?: { MediaURL: string }[];
-  ListOfficeName?: string;
-  ListAgentFullName?: string;
-  ListingContractDate?: string;
+  OriginalEntryTimestamp?: string;
   ModificationTimestamp?: string;
 }
 
 function mapProperty(p: DdfProperty): Listing {
   const media = Array.isArray(p.Media) ? p.Media.map((m) => m.MediaURL).filter(Boolean) : [];
   const id = String(p.ListingKey ?? p.ListingId ?? "");
+  const price = Number(p.ListPrice ?? 0);
+  const acreage = parseAcreage({
+    area: p.LotSizeArea,
+    units: p.LotSizeUnits,
+    dimensions: p.LotSizeDimensions,
+  });
+  const garage = p.ParkingFeatures?.find((f) => /garage/i.test(f)) ?? null;
+  const remarks = p.PublicRemarks ?? "";
 
   return {
     id,
@@ -119,29 +132,37 @@ function mapProperty(p: DdfProperty): Listing {
     postalCode: p.PostalCode ?? "",
     latitude: Number(p.Latitude ?? 0),
     longitude: Number(p.Longitude ?? 0),
-    price: Number(p.ListPrice ?? 0),
-    status: mapStatus(p.StandardStatus ?? p.MlsStatus),
-    listingType: p.TransactionType === "For Lease" ? "For Lease" : "For Sale",
-    propertyType: mapPropertyType(p.PropertyType, p.PropertySubType),
+    price,
+    status: mapStatus(p.StandardStatus),
+    // The feed has no sale/lease field; a listing with no sale price is a rental.
+    listingType: price > 0 ? "For Sale" : "For Lease",
+    propertyType: mapPropertyType(p.PropertySubType),
     bedrooms: Number(p.BedroomsTotal ?? 0),
     bathrooms: Number(p.BathroomsTotalInteger ?? 0),
     squareFeet: p.LivingArea ? Number(p.LivingArea) : null,
-    lotSize: p.LotSizeArea ? `${p.LotSizeArea} ${p.LotSizeUnits ?? ""}`.trim() : null,
-    acreage: p.LotSizeArea && /acre/i.test(p.LotSizeUnits ?? "") ? Number(p.LotSizeArea) : null,
-    garage: p.GarageSpaces ? `${p.GarageSpaces} Car Garage` : null,
-    storeys: p.StoriesTotal ? Number(p.StoriesTotal) : null,
+    lotSize: p.LotSizeDimensions || (p.LotSizeArea ? `${p.LotSizeArea} ${p.LotSizeUnits ?? ""}`.trim() : null),
+    acreage: acreage === null ? null : Math.round(acreage * 100) / 100,
+    garage,
+    storeys: p.Stories ? Number(p.Stories) : null,
     yearBuilt: p.YearBuilt ? Number(p.YearBuilt) : null,
-    waterfront: Boolean(p.WaterfrontYN),
-    headline: (p.PublicRemarks ?? "").slice(0, 160),
-    description: p.PublicRemarks ?? "",
+    waterfront: isWaterfront(p),
+    headline: remarks.slice(0, 160),
+    description: remarks,
     featureGroups: [],
     rooms: [],
-    photos: media.length > 0 ? media : ["/images/placeholder-property.jpg"],
-    listingBrokerage: p.ListOfficeName ?? "",
-    listingAgent: p.ListAgentFullName ?? "",
-    listingDate: p.ListingContractDate ?? p.ModificationTimestamp ?? new Date().toISOString(),
+    photos: media.length > 0 ? media : [PLACEHOLDER_PHOTO],
+    listingBrokerage: "", // looked up from ListOfficeKey on the property page
+    listingAgent: "",
+    listingUrl: p.ListingURL,
+    listingDate: p.OriginalEntryTimestamp ?? p.ModificationTimestamp ?? new Date().toISOString(),
     modifiedDate: p.ModificationTimestamp ?? new Date().toISOString(),
   };
+}
+
+const PLACEHOLDER_PHOTO = "/images/placeholder-property.svg";
+
+function isWaterfront(p: DdfProperty): boolean {
+  return Boolean(p.WaterfrontFeatures?.length || p.WaterBodyName);
 }
 
 function mapStatus(status?: string): ListingStatus {
@@ -160,12 +181,12 @@ function mapStatus(status?: string): ListingStatus {
   }
 }
 
-function mapPropertyType(type?: string, subType?: string): PropertyType {
-  const t = `${subType ?? ""} ${type ?? ""}`.toLowerCase();
+function mapPropertyType(subType?: string): PropertyType {
+  const t = (subType ?? "").toLowerCase();
   if (t.includes("hobby")) return "Hobby Farm";
   if (t.includes("farm") || t.includes("agricult")) return "Farm";
   if (t.includes("vacant") || t.includes("land")) return "Vacant Land";
-  if (t.includes("water")) return "Waterfront";
+  if (/office|retail|industrial|business|commercial|hospitality|parking|institutional/.test(t)) return "Commercial";
   if (t.includes("condo")) return "Condo";
   if (t.includes("town")) return "Townhouse";
   if (t.includes("cottage") || t.includes("recreation")) return "Cottage";
@@ -208,6 +229,8 @@ const GREY_BRUCE_CITIES = [
   "Markdale",
   "Durham",
   "Dundalk",
+  "Southgate",
+  "South Bruce",
   "Paisley",
   "Tara",
   "Chatsworth",
@@ -227,70 +250,186 @@ function buildRegionFilter(): string {
   return `City in (${list})`;
 }
 
-function buildFilter(params: ListingSearchParams): string {
-  const clauses: string[] = [buildRegionFilter()];
-  if (params.location) clauses.push(`contains(City,'${escapeOData(params.location)}')`);
-  if (params.minPrice !== undefined) clauses.push(`ListPrice ge ${params.minPrice}`);
-  if (params.maxPrice !== undefined) clauses.push(`ListPrice le ${params.maxPrice}`);
-  if (params.bedrooms !== undefined) clauses.push(`BedroomsTotal ge ${params.bedrooms}`);
-  if (params.bathrooms !== undefined) clauses.push(`BathroomsTotalInteger ge ${params.bathrooms}`);
-  if (params.waterfrontOnly) clauses.push(`WaterfrontYN eq true`);
-  return clauses.join(" and ");
+// Many listings are filed under the municipality rather than the town, so a
+// search for the town alone misses most of them.
+const TOWN_MUNICIPALITY: Record<string, string> = {
+  walkerton: "Brockton",
+  chesley: "Arran-Elderslie",
+  paisley: "Arran-Elderslie",
+  tara: "Arran-Elderslie",
+  durham: "West Grey",
+  neustadt: "West Grey",
+  ayton: "West Grey",
+  "port elgin": "Saugeen Shores",
+  southampton: "Saugeen Shores",
+  "sauble beach": "South Bruce Peninsula",
+  wiarton: "South Bruce Peninsula",
+  tobermory: "Northern Bruce Peninsula",
+  markdale: "Grey Highlands",
+  flesherton: "Grey Highlands",
+  dundalk: "Southgate",
+  mildmay: "South Bruce",
+  teeswater: "South Bruce",
+  ripley: "Huron-Kinloss",
+  lucknow: "Huron-Kinloss",
+};
+
+const PAGE_SIZE = 100; // the feed's maximum
+const MAX_RESULTS = 100;
+
+async function fetchProperties(filter: string, pages = 1): Promise<DdfProperty[]> {
+  const path = (skip: number) =>
+    `/Property?$filter=${encodeURIComponent(filter)}&$top=${PAGE_SIZE}&$skip=${skip}&$orderby=${encodeURIComponent("ModificationTimestamp desc,ListingKey")}`;
+  const all: DdfProperty[] = [];
+  const seen = new Set<string>();
+  for (let page = 0; page < pages; page++) {
+    const { value = [] } = await ddfFetch(path(page * PAGE_SIZE));
+    for (const p of value) {
+      const key = String(p.ListingKey ?? p.ListingId);
+      if (!seen.has(key)) {
+        seen.add(key);
+        all.push(p);
+      }
+    }
+    if (value.length < PAGE_SIZE) break;
+  }
+  return all;
+}
+
+// Narrowing in the feed is fastest. If it rejects the narrower filter, scan the
+// broader one instead; callers always re-check the results themselves.
+async function fetchNarrowed(base: string, narrow: string, pages: number): Promise<DdfProperty[]> {
+  try {
+    return await fetchProperties(`${base} and ${narrow}`, pages);
+  } catch (err) {
+    console.error(`[ddf] filter "${narrow}" failed, scanning instead:`, err);
+    return fetchProperties(base, 15);
+  }
+}
+
+function mentions(p: DdfProperty, text: string): boolean {
+  const squash = (v: string) => v.toLowerCase().replace(/\s+/g, " ").trim();
+  const needle = squash(text);
+  const fields = [p.City, p.UnparsedAddress, p.SubdivisionName, p.PublicRemarks].map((v) => squash(v ?? ""));
+  const postal = (p.PostalCode ?? "").toLowerCase().replace(/\s/g, "");
+  return fields.some((v) => v.includes(needle)) || (postal !== "" && postal.startsWith(needle.replace(/\s/g, "")));
 }
 
 async function getAllListings(): Promise<Listing[]> {
-  // CREA's DDF API caps $top at 100 per request — asking for more returns a
-  // 400 error, which used to crash the whole site build (e.g. sitemap
-  // generation). Stay at or under 100 here.
-  const data = await ddfFetch(
-    `/Property?$filter=${encodeURIComponent(buildRegionFilter())}&$top=100&$orderby=ModificationTimestamp desc`
-  );
-  return (data.value ?? []).map(mapProperty);
+  return (await fetchProperties(buildRegionFilter())).map(mapProperty);
 }
 
 async function getListingById(id: string): Promise<Listing | null> {
   try {
     const data = await ddfFetch(`/Property?$filter=${encodeURIComponent(`ListingKey eq '${escapeOData(id)}'`)}`);
     const record = data.value?.[0];
-    return record ? mapProperty(record) : null;
+    if (!record) return null;
+    return { ...mapProperty(record), listingBrokerage: await getOfficeName(record.ListOfficeKey) };
   } catch {
     return null;
   }
 }
 
+async function getOfficeName(officeKey?: string): Promise<string> {
+  if (!officeKey) return "";
+  try {
+    const data = await ddfFetch(`/Office?$filter=${encodeURIComponent(`OfficeKey eq '${escapeOData(officeKey)}'`)}`);
+    return String((data.value?.[0] as { OfficeName?: string } | undefined)?.OfficeName ?? "");
+  } catch (err) {
+    console.error("[ddf] office lookup failed:", err);
+    return "";
+  }
+}
+
+// Homes for sale only: no rentals, commercial space or vacant land.
 async function getFeaturedListings(count = 6): Promise<Listing[]> {
-  const data = await ddfFetch(
-    `/Property?$filter=${encodeURIComponent(buildRegionFilter())}&$top=${count}&$orderby=ModificationTimestamp desc`
-  );
-  return (data.value ?? []).map(mapProperty);
+  const records = await fetchProperties(`${buildRegionFilter()} and ListPrice ge 50000`);
+  return records
+    .map(mapProperty)
+    .filter((l) => !["Commercial", "Vacant Land"].includes(l.propertyType) && l.photos[0] !== PLACEHOLDER_PHOTO)
+    .slice(0, count);
 }
 
-async function getListingsByCity(city: string): Promise<Listing[]> {
-  const filter = `contains(City,'${escapeOData(city)}')`;
-  const data = await ddfFetch(`/Property?$filter=${encodeURIComponent(filter)}&$top=100`);
-  return (data.value ?? []).map(mapProperty);
+async function getFarmListings(): Promise<Listing[]> {
+  const base = buildRegionFilter();
+  const [farms, land] = await Promise.all([
+    fetchNarrowed(base, "PropertySubType eq 'Agriculture'", 5),
+    fetchNarrowed(base, "PropertySubType eq 'Vacant Land'", 10),
+  ]);
+  const unique = new Map([...farms, ...land].map((p) => [String(p.ListingKey), p]));
+  return [...unique.values()]
+    .map((p) => {
+      const listing = mapProperty(p);
+      // Rural listings often give the acreage only in the description.
+      const acreage = listing.acreage ?? parseAcreage({ remarks: p.PublicRemarks });
+      const keep =
+        listing.price > 0 &&
+        isFarmland({
+          propertyType: listing.propertyType,
+          acreage,
+          zoning: `${p.Zoning ?? ""} ${p.ZoningDescription ?? ""}`,
+          remarks: p.PublicRemarks,
+        });
+      return keep ? { ...listing, acreage } : null;
+    })
+    .filter((l): l is NonNullable<typeof l> => l !== null)
+    .sort((a, b) => (b.acreage ?? 0) - (a.acreage ?? 0));
 }
 
-async function getListingsByPropertyTypes(types: string[]): Promise<Listing[]> {
-  // DDF's PropertySubType values don't map 1:1 to our internal PropertyType
-  // names, so we fetch broadly (within the Grey Bruce region) and filter
-  // using the same mapPropertyType() logic used everywhere else. $top is
-  // capped at 100 by CREA's API.
-  const data = await ddfFetch(`/Property?$filter=${encodeURIComponent(buildRegionFilter())}&$top=100`);
-  const mapped = (data.value ?? []).map(mapProperty);
-  const normalized = types.map((t) => t.toLowerCase());
-  return mapped.filter((l) => normalized.includes(l.propertyType.toLowerCase()));
-}
+const SUBTYPE_FILTERS: Partial<Record<string, string>> = {
+  Farm: "PropertySubType eq 'Agriculture'",
+  "Vacant Land": "PropertySubType eq 'Vacant Land'",
+};
 
 async function searchListings(params: ListingSearchParams): Promise<Listing[]> {
-  const filter = buildFilter(params);
-  const query = filter ? `?$filter=${encodeURIComponent(filter)}&$top=100` : `?$top=100`;
-  const data = await ddfFetch(`/Property${query}`);
-  let results = (data.value ?? []).map(mapProperty);
+  const clauses = [buildRegionFilter()];
+  if (params.minPrice !== undefined) clauses.push(`ListPrice ge ${params.minPrice}`);
+  if (params.maxPrice !== undefined) clauses.push(`ListPrice le ${params.maxPrice}`);
+  if (params.bedrooms !== undefined) clauses.push(`BedroomsTotal ge ${params.bedrooms}`);
+  if (params.bathrooms !== undefined) clauses.push(`BathroomsTotalInteger ge ${params.bathrooms}`);
 
-  if (params.propertyType && params.propertyType !== "Any") {
-    results = results.filter((l) => l.propertyType === params.propertyType);
+  const type = params.propertyType && params.propertyType !== "Any" ? params.propertyType : undefined;
+  const waterfront = params.waterfrontOnly || type === "Waterfront";
+  const location = params.location?.trim();
+
+  const narrow: string[] = [];
+  if (type && SUBTYPE_FILTERS[type]) narrow.push(SUBTYPE_FILTERS[type]!);
+  if (waterfront) narrow.push("WaterfrontFeatures/any()");
+  if (location) {
+    const municipality = TOWN_MUNICIPALITY[location.toLowerCase()];
+    const isTown = GREY_BRUCE_CITIES.some((c) => c.toLowerCase() === location.toLowerCase());
+    if (municipality) {
+      const town = GREY_BRUCE_CITIES.find((c) => c.toLowerCase() === location.toLowerCase());
+      narrow.push(`City in (${[town, municipality].filter(Boolean).map((c) => `'${escapeOData(c!)}'`).join(",")})`);
+    } else if (isTown) {
+      narrow.push(`contains(City,'${escapeOData(GREY_BRUCE_CITIES.find((c) => c.toLowerCase() === location.toLowerCase())!)}')`);
+    }
   }
+
+  const checkedHere =
+    type || waterfront || location || params.garageOnly || params.minAcreage !== undefined ||
+    params.minSquareFeet !== undefined || params.minStoreys !== undefined ||
+    (params.listingType && params.listingType !== "Any");
+
+  const base = clauses.join(" and ");
+  const pages = checkedHere ? 10 : 1;
+  const records = narrow.length
+    ? await fetchNarrowed(base, narrow.join(" and "), pages)
+    : await fetchProperties(base, pages);
+
+  const results = records
+    .filter((p) => !location || mentions(p, location))
+    .map(mapProperty)
+    .filter((l) => {
+      if (waterfront && !l.waterfront) return false;
+      if (type && type !== "Waterfront" && l.propertyType !== type) return false;
+      if (params.listingType && params.listingType !== "Any" && l.listingType !== params.listingType) return false;
+      if (params.minSquareFeet !== undefined && (l.squareFeet ?? 0) < params.minSquareFeet) return false;
+      if (params.minAcreage !== undefined && (l.acreage ?? 0) < params.minAcreage) return false;
+      if (params.minStoreys !== undefined && (l.storeys ?? 0) < params.minStoreys) return false;
+      if (params.garageOnly && !l.garage) return false;
+      return true;
+    });
 
   switch (params.sortBy) {
     case "price-asc":
@@ -304,7 +443,7 @@ async function searchListings(params: ListingSearchParams): Promise<Listing[]> {
       break;
   }
 
-  return results;
+  return results.slice(0, MAX_RESULTS);
 }
 
 export const ddfListingService: ListingService = {
@@ -312,6 +451,5 @@ export const ddfListingService: ListingService = {
   getListingById,
   searchListings,
   getFeaturedListings,
-  getListingsByCity,
-  getListingsByPropertyTypes,
+  getFarmListings,
 };

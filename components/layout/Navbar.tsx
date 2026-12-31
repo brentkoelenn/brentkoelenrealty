@@ -21,6 +21,16 @@ export default function Navbar() {
     if (open) setOpen(false);
   }
 
+  // On the home page the bar sits clear over the photo until you scroll.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const clear = pathname === "/" && !scrolled && !open;
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -29,14 +39,17 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-fog">
+    <header className={clsx(
+        "sticky top-0 z-50 border-b transition-colors duration-300",
+        clear ? "border-transparent bg-transparent" : "border-fog bg-white/95 backdrop-blur"
+      )}>
       <Container className="flex items-center justify-between h-20">
         <Link href="/" className="flex flex-col leading-none group">
-          <span className="font-display text-xl sm:text-2xl tracking-wide text-ink group-hover:text-brand-red transition-brand">
-            BRENT KOELEN
+          <span className={clsx("whitespace-nowrap font-display text-2xl font-medium", clear ? "text-white" : "text-ink")}>
+            Brent Koelen
           </span>
-          <span className="text-[11px] tracking-[0.28em] text-brand-red font-semibold mt-1">
-            REALTOR®
+          <span className={clsx("mt-1 whitespace-nowrap text-xs font-medium", clear ? "text-white/85" : "text-stone")}>
+            REALTOR®, eXp Realty
           </span>
         </Link>
 
@@ -46,8 +59,12 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               className={clsx(
-                "text-sm font-medium transition-brand hover:text-brand-red",
-                pathname === link.href ? "text-brand-red" : "text-charcoal"
+                "whitespace-nowrap text-sm font-medium transition-brand",
+                clear
+                  ? "text-white hover:underline underline-offset-8"
+                  : pathname === link.href
+                    ? "text-brand-red"
+                    : "text-charcoal hover:text-brand-red"
               )}
             >
               {link.label}
@@ -63,7 +80,8 @@ export default function Navbar() {
 
         <button
           aria-label={open ? "Close menu" : "Open menu"}
-          className="lg:hidden p-2 text-ink"
+          aria-expanded={open}
+          className={clsx("lg:hidden p-2", clear ? "text-white" : "text-ink")}
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X size={26} /> : <Menu size={26} />}

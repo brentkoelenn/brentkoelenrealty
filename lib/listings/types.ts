@@ -18,7 +18,8 @@ export type PropertyType =
   | "Vacant Land"
   | "Waterfront"
   | "Cottage"
-  | "Investment";
+  | "Investment"
+  | "Commercial";
 
 export type ListingType = "For Sale" | "For Lease";
 
@@ -67,6 +68,7 @@ export interface Listing {
 
   photos: string[]; // paths under /public/images
   listingBrokerage: string;
+  listingUrl?: string; // the listing on REALTOR.ca
   listingAgent: string;
   listingDate: string; // ISO date
   modifiedDate: string; // ISO date
