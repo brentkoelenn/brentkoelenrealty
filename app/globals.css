@@ -100,8 +100,7 @@ body {
   --color-ember: #a51f16;
   color-scheme: light;
   color: var(--color-snow);
-  background: linear-gradient(#a33a2b 0 1.1rem, transparent 1.1rem),
-    repeating-linear-gradient(#f5ecd6 0 1.7rem, #d9d3c4 1.7rem calc(1.7rem + 1px));
+  background: linear-gradient(#e3d5bd, #f3e9d7 1.2rem, #efe3ce);
   border-radius: 3px;
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.4);
   transform-origin: 50% 70%;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Volume2 } from "lucide-react";
 
@@ -40,17 +41,16 @@ const ENDED = 0;
 const PLAYING = 1;
 
 export default function TvVideo({
-  id, load, active, onPlaying, onEnded,
+  id, load, active, onEnded,
 }: {
   id: string;
   load: boolean;
   active: boolean;
-  onPlaying: (playing: boolean) => void;
   onEnded: () => void;
 }) {
   const mount = useRef<HTMLDivElement>(null);
   const player = useRef<Player | null>(null);
-  const callbacks = useRef({ onPlaying, onEnded, active });
+  const callbacks = useRef({ onEnded, active });
   const finished = useRef(false);
   const isPlaying = useRef(false);
   const [ready, setReady] = useState(false);
@@ -59,7 +59,7 @@ export default function TvVideo({
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    callbacks.current = { onPlaying, onEnded, active };
+    callbacks.current = { onEnded, active };
   });
 
   useEffect(() => {
@@ -86,7 +86,6 @@ export default function TvVideo({
                 setShowing(true);
               }
               isPlaying.current = data === PLAYING;
-              callbacks.current.onPlaying(data === PLAYING);
               if (data === ENDED && !finished.current) {
                 finished.current = true;
                 setShowing(false);
@@ -137,9 +136,12 @@ export default function TvVideo({
 
   if (!id)
     return (
-      <p className="absolute left-[6%] top-1/2 max-w-[42%] -translate-y-1/2 font-display text-[clamp(1rem,3.4vw,3.2rem)] font-semibold leading-none text-snow">
-        Video coming soon
-      </p>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_60%,#3a0f0a,#060607_65%)]">
+        <Image src="/images/brand/brent-koelen-cutout.webp" alt="Brent Koelen" width={600} height={750} className="absolute bottom-0 right-[7%] h-[92%] w-auto object-contain object-bottom" />
+        <p className="absolute left-[6%] top-1/2 max-w-[44%] -translate-y-1/2 font-display text-[clamp(1.2rem,4vw,3.6rem)] font-semibold leading-none text-snow">
+          Video coming soon
+        </p>
+      </div>
     );
   if (failed)
     return (

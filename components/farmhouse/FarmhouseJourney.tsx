@@ -10,15 +10,15 @@ import IntroVideo from "@/components/sections/IntroVideo";
 import ContactSection from "@/components/sections/ContactSection";
 import { siteConfig } from "@/lib/config/site";
 import TvVideo from "./TvVideo";
-import type { World } from "./world";
+import { createFootage, ramp, TV_FROM, TV_TO, type Box, type Footage } from "./footage";
 
-// The home page opening: up to an old farmhouse at dusk, in through the front
+// The home page opening: up to a farmhouse at dusk, in through the front
 // doors, over to the TV for Brent's video, then to a notepad on the kitchen
 // table, which is the contact form. One pinned section, driven by scroll.
-// Visitors who prefer less motion, or whose device can't draw it, get the same
+// Visitors who prefer less motion, or to use less data, get the same
 // content as ordinary sections.
 
-const HEIGHT = 1000; // in svh; more makes the walk slower
+const HEIGHT = 950; // in svh; more makes the walk slower
 const TABLE = 0.975;
 
 let supported: boolean | undefined;
@@ -27,8 +27,7 @@ function canWalk() {
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     supported =
       !saving &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      Boolean(document.createElement("canvas").getContext("webgl2"));
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   return supported;
 }
@@ -36,7 +35,9 @@ const never = () => () => {};
 
 export default function FarmhouseJourney() {
   const walk = useSyncExternalStore(never, canWalk, () => true);
-  if (!walk)
+  const [failed, setFailed] = useState(false);
+  const onFail = useCallback(() => setFailed(true), []);
+  if (!walk || failed)
     return (
       <>
         <Hero />
@@ -44,7 +45,7 @@ export default function FarmhouseJourney() {
         <ContactSection />
       </>
     );
-  return <Journey />;
+  return <Journey onFail={onFail} />;
 }
 
 const show = (el: HTMLElement | null, amount: number) => {
@@ -52,33 +53,28 @@ const show = (el: HTMLElement | null, amount: number) => {
   el.style.opacity = amount.toFixed(3);
   el.style.visibility = amount < 0.01 ? "hidden" : "visible";
 };
-const ramp = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-
-function Journey() {
+function Journey({ onFail }: { onFail: () => void }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const cows = useRef<HTMLVideoElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLParagraphElement>(null);
   const welcome = useRef<HTMLParagraphElement>(null);
   const tv = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
-  const playing = useRef(false);
   const [nearTv, setNearTv] = useState(false);
   const [atTv, setAtTv] = useState(false);
 
   useEffect(() => {
-    let world: World | undefined;
+    let world: Footage | undefined;
     let gone = false;
     let frame = 0;
     let last = 0;
     let shown = 0;
     let settled = 0;
-    let slow = 0;
-    let ratio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.75 : 1.5);
+    const small = Math.min(window.innerWidth, window.innerHeight) < 700;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
     let onScreen = true;
     const el = section.current!;
     const box = stage.current!;
@@ -88,15 +84,15 @@ function Journey() {
       return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - box.clientHeight)));
     };
 
-    const overlay = (p: number, rect?: ReturnType<World["render"]>) => {
+    const overlay = (p: number, rect?: Box) => {
       const out = 1 - ramp(0.02, 0.09, p);
       show(hero.current, out);
       hero.current!.style.transform = `translateY(${(-(1 - out) * 60).toFixed(1)}px)`;
       hero.current!.inert = out < 0.5;
       show(hint.current, 1 - ramp(0.005, 0.03, p));
-      show(welcome.current, ramp(0.2, 0.24, p) * (1 - ramp(0.31, 0.35, p)));
-      const locked = p > 0.612 && p < 0.758;
-      show(tv.current, ramp(0.6, 0.618, p) * (1 - ramp(0.755, 0.772, p)));
+      show(welcome.current, ramp(0.19, 0.23, p) * (1 - ramp(0.3, 0.34, p)));
+      const locked = p > TV_FROM - 0.005 && p < TV_TO + 0.005;
+      show(tv.current, ramp(TV_FROM - 0.02, TV_FROM, p) * (1 - ramp(TV_TO, TV_TO + 0.015, p)));
       if (rect) {
         const s = tv.current!.style;
         s.left = `${rect.left}px`;
@@ -126,18 +122,9 @@ function Journey() {
       shown += (goal - shown) * (1 - Math.exp(-dt * 5.5));
       if (Math.abs(goal - shown) < 0.00004) shown = goal;
       settled = shown === goal ? settled + dt : 0;
-      // Outside and through the house the scene keeps living. At the TV and at
-      // the table nothing in view moves, so drawing stops to save battery.
-      const resting = settled > 0.6 && (shown > 0.93 || (playing.current && shown > 0.612 && shown < 0.758));
-      if (!resting) {
-        overlay(shown, world.render(shown, dt));
-        slow = gap > 0.03 && gap < 0.5 ? slow + 1 : Math.max(0, slow - 1);
-        if (slow > 45 && ratio > 0.8) {
-          ratio *= 0.8;
-          slow = 0;
-          world.resize(box.clientWidth, box.clientHeight, ratio);
-        }
-      }
+      // Only redraws when something changed: a scroll, the cows, or a sharper picture arriving.
+      const rect = world.render(shown, settled > 0.05);
+      if (settled < 0.6) overlay(shown, rect);
       frame = requestAnimationFrame(tick);
     };
     const wake = () => {
@@ -160,17 +147,20 @@ function Journey() {
     shown = target();
     overlay(shown);
 
-    import("./world")
-      .then(({ createWorld }) => {
-        if (gone || !canvas.current) return;
-        world = createWorld(canvas.current, window.innerWidth < 700);
+    createFootage(canvas.current!, cows.current!, small)
+      .then((footage) => {
+        if (gone) return footage.dispose();
+        world = footage;
         world.resize(box.clientWidth, box.clientHeight, ratio);
         shown = target();
-        overlay(shown, world.render(shown, 0.016));
-        canvas.current.dataset.ready = "true";
+        overlay(shown, world.render(shown, true));
+        canvas.current!.dataset.ready = "true";
         wake();
       })
-      .catch((err) => console.error("Farmhouse scene failed to start:", err));
+      .catch((err) => {
+        console.error("Farmhouse footage failed to load:", err);
+        if (!gone) onFail();
+      });
 
     return () => {
       gone = true;
@@ -181,7 +171,7 @@ function Journey() {
       delete document.documentElement.dataset.fieldsFrom;
       world?.dispose();
     };
-  }, []);
+  }, [onFail]);
 
   // When the video ends, walk to the kitchen table by itself.
   const toTable = useCallback(() => {
@@ -203,14 +193,12 @@ function Journey() {
     };
     requestAnimationFrame(step);
   }, []);
-  const onPlaying = useCallback((now: boolean) => {
-    playing.current = now;
-  }, []);
 
   return (
     <section ref={section} className="relative -mt-20" style={{ height: `${HEIGHT}svh` }}>
       <div id="contact" className="absolute" style={{ top: `calc((100% - 100svh) * ${TABLE})` }} />
-      <div ref={stage} className="sticky top-0 h-svh overflow-hidden bg-[linear-gradient(to_bottom,#060607_20%,#3a0f0a_58%,#060607_70%)]">
+      <div ref={stage} className="sticky top-0 h-svh overflow-hidden bg-void">
+        <video ref={cows} src="/farmhouse/cows.mp4" aria-hidden="true" tabIndex={-1} muted loop playsInline autoPlay preload="auto" className="pointer-events-none absolute left-0 top-0 h-px w-px opacity-0" />
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-1000 data-[ready=true]:opacity-100" />
 
         <div ref={hero} className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-void/90 via-void/50 to-transparent pb-20 pt-20 sm:pb-16">
@@ -240,7 +228,7 @@ function Journey() {
 
         <div ref={tv} style={{ opacity: 0 }} className="absolute overflow-hidden">
           <h2 className="sr-only">Why work with a REALTOR®?</h2>
-          <TvVideo id={siteConfig.introVideoId} load={nearTv} active={atTv} onPlaying={onPlaying} onEnded={toTable} />
+          <TvVideo id={siteConfig.introVideoId} load={nearTv} active={atTv} onEnded={toTable} />
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 top-20 flex items-center">
