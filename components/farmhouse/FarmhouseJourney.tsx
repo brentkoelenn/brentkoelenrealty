@@ -40,7 +40,12 @@ export default function FarmhouseJourney() {
   if (!walk || failed)
     return (
       <>
-        <Hero />
+        <div className="relative isolate -mt-20 pt-20">
+          {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
+          <img src="/farmhouse/house.webp" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-void via-void/35 to-void/20" />
+          <Hero />
+        </div>
         <IntroVideo />
         <ContactSection />
       </>

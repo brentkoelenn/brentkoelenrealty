@@ -25,9 +25,18 @@ export function createFrames({ url, last, step = 1, keep, gaps }: FrameOptions) 
 
   const load = async (i: number) => {
     if (files.has(i)) return;
-    const res = await fetch(url(i), { signal: stop.signal });
-    if (!res.ok) throw new Error(`${url(i)}: ${res.status}`);
-    files.set(i, await res.blob());
+    // A dropped connection shouldn't cost the visitor the whole scene.
+    for (let tries = 1; ; tries++) {
+      try {
+        const res = await fetch(url(i), { signal: stop.signal });
+        if (!res.ok) throw new Error(`${url(i)}: ${res.status}`);
+        files.set(i, await res.blob());
+        return;
+      } catch (err) {
+        if (stop.signal.aborted || tries === 4) throw err;
+        await new Promise((done) => setTimeout(done, 400 * tries));
+      }
+    }
   };
   const open = (i: number) => {
     const file = files.get(i);
