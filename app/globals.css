@@ -6,7 +6,7 @@
   --color-panel-2: #1c1c1f;
   --color-line: #2b2b2f;
   --color-snow: #f4f1ec;
-  --color-ash: #a5a29d;
+  --color-ash: #cbc9cf;
   --color-white: #ffffff;
 
   --color-brand-red: #c4281d;
@@ -127,7 +127,7 @@ body {
 .portrait-glow {
   position: absolute;
   inset: 8% 0 0;
-  background: radial-gradient(closest-side, rgb(255 90 50 / 0.42), rgb(196 40 29 / 0.16) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(255 205 175 / 0.3), rgb(190 150 170 / 0.12) 55%, transparent);
   opacity: calc(0.35 + var(--p, 1) * 0.65);
 }
 @media (min-width: 1024px) {
@@ -157,4 +157,12 @@ body {
   .line-rise {
     animation: none;
   }
+}
+
+/* Writing that sits straight on the pasture picture */
+main :where(h1, h2, p) {
+  text-shadow: 0 1px 3px rgb(6 6 7 / 0.55), 0 0 18px rgb(6 6 7 / 0.55);
+}
+.paper :where(h1, h2, p) {
+  text-shadow: none;
 }

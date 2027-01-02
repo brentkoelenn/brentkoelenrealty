@@ -3,7 +3,7 @@ import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import FieldScene from "@/components/scene/FieldScene";
+import PastureScene from "@/components/scene/PastureScene";
 import { siteConfig } from "@/lib/config/site";
 
 // Fonts are self-hosted from npm (Archivo), so builds do not
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="h-full antialiased" data-scroll-behavior="smooth">
       <body className="relative flex min-h-full flex-col">
-        <FieldScene />
+        <PastureScene />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

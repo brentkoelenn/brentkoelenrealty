@@ -1,3 +1,5 @@
+import { createFrames } from "@/lib/frames";
+
 // The farmhouse footage behind the home page opening. Four clips were joined
 // into one walk and saved as numbered pictures in /public/farmhouse, so scroll
 // position can choose the picture. All positions are in the clips' own
@@ -64,15 +66,16 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
   const ctx = canvas.getContext("2d", { alpha: false })!;
   const step = small ? 2 : 1;
   const folder = `/farmhouse/${small ? "s" : "l"}`;
-  const keep = small ? 12 : 20;
   const stop = new AbortController();
-  const files = new Map<number, Blob>();
-  const ready = new Map<number, ImageBitmap>();
-  const opening = new Set<number>();
+  const frames = createFrames({
+    url: (i) => `${folder}/${String(i).padStart(3, "0")}.webp`,
+    last: LAST,
+    step,
+    keep: small ? 12 : 20,
+    gaps: [24, 8, 4, 2, 1],
+  });
   const stills: { tv?: ImageBitmap; table?: ImageBitmap } = {};
-  const snap = (f: number) => Math.min(LAST, Math.round(f / step) * step);
   let dirty = true;
-  let wanted = 0;
   let size = { w: 1, h: 1, ratio: 1 };
 
   const get = async (path: string) => {
@@ -80,64 +83,10 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
     if (!res.ok) throw new Error(`${path}: ${res.status}`);
     return res.blob();
   };
-  const load = async (i: number) => {
-    if (!files.has(i)) files.set(i, await get(`${folder}/${String(i).padStart(3, "0")}.webp`));
-  };
-  // Only pictures near the current one are unpacked, to keep memory small.
-  const open = (i: number) => {
-    const file = files.get(i);
-    if (!file || ready.has(i) || opening.has(i)) return;
-    opening.add(i);
-    createImageBitmap(file)
-      .then((bmp) => {
-        if (stop.signal.aborted || Math.abs(i - wanted) > keep * step * 2) return bmp.close();
-        ready.set(i, bmp);
-        dirty = true;
-      })
-      .catch(() => files.delete(i))
-      .finally(() => opening.delete(i));
-  };
-  const prepare = (f: number) => {
-    wanted = f;
-    for (let d = 0; d <= keep / 2; d++) {
-      open(snap(f + d * step));
-      open(Math.max(0, snap(f - d * step)));
-    }
-    if (ready.size > keep * 1.6)
-      for (const [i, bmp] of ready)
-        if (Math.abs(i - f) > keep * step) {
-          bmp.close();
-          ready.delete(i);
-        }
-  };
-  const nearest = (f: number) => {
-    let best: number | undefined;
-    for (const i of ready.keys()) if (best === undefined || Math.abs(i - f) < Math.abs(best - f)) best = i;
-    return best;
-  };
-  const nearestFile = (f: number) => {
-    let best = 0;
-    for (const i of files.keys()) if (Math.abs(i - f) < Math.abs(best - f)) best = i;
-    return best;
-  };
+  await frames.start(() => {
+    dirty = true;
+  });
 
-  await load(0);
-  ready.set(0, await createImageBitmap(files.get(0)!));
-
-  // A few pictures from the whole walk first, then fill in the gaps.
-  void (async () => {
-    const order: number[] = [];
-    for (const gap of [24, 8, 4, 2, 1]) for (let i = 0; i <= LAST; i += gap) order.push(snap(i));
-    const queue = [...new Set([LAST, ...order])];
-    const worker = async () => {
-      for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
-        await load(i).catch(() => {});
-        if (stop.signal.aborted) return;
-        if (Math.abs(i - wanted) <= keep * step) dirty = true;
-      }
-    };
-    await Promise.all(Array.from({ length: 8 }, worker));
-  })();
   for (const name of ["tv", "table"] as const)
     get(`/farmhouse/${name}.webp`)
       .then((file) => createImageBitmap(file))
@@ -173,28 +122,12 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
       dirty = false;
       drawnAt = p;
       // At rest, show one clean picture rather than a blend of two.
-      const f = still ? snap(frameAt(p)) : frameAt(p);
-      prepare(f);
-      if (!ready.has(snap(f))) open(nearestFile(f));
-
+      const f = still ? frames.snap(frameAt(p)) : frameAt(p);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#060607";
       ctx.fillRect(0, 0, w, h);
-      if (herd < 1) {
-        // Blend between neighbouring pictures so slow scrolling stays smooth.
-        const low = Math.floor(f / step) * step;
-        const high = Math.min(LAST, low + step);
-        const a = ready.get(low);
-        const b = ready.get(high);
-        if (a && b) {
-          draw(a, 1, v);
-          if (f > low && high > low) draw(b, (f - low) / (high - low), v);
-        } else {
-          const i = nearest(f);
-          if (i !== undefined) draw(ready.get(i)!, 1, v);
-        }
-      }
+      if (herd < 1) frames.draw(f, (img, alpha) => draw(img, alpha, v));
       if (herd) draw(cows, herd, v);
       const tv = ramp(0.57, 0.6, p) * (1 - ramp(0.762, 0.772, p));
       if (tv && stills.tv) draw(stills.tv, tv, v);
@@ -218,11 +151,9 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
     dispose() {
       stop.abort();
       cows.pause();
-      ready.forEach((bmp) => bmp.close());
+      frames.dispose();
       stills.tv?.close();
       stills.table?.close();
-      ready.clear();
-      files.clear();
     },
   };
 }
