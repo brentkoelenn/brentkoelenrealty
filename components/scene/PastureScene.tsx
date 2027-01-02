@@ -8,9 +8,9 @@ import { createFrames } from "@/lib/frames";
 // The site's backdrop: a slow glide over open pasture at dusk that moves as the
 // page is scrolled. The pictures are in /public/pasture.
 
-const LAST = 64;
-const W = 1440;
-const H = 810;
+const LAST = 128;
+const W = 1920;
+const H = 1080;
 const HORIZON = 0.41;
 
 export default function PastureScene() {
@@ -28,10 +28,12 @@ export default function PastureScene() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
     const frames = createFrames({
-      url: (i) => `/pasture/${String(i).padStart(3, "0")}.webp`,
+      pack: "/pasture/glide",
+      url: (i) => `/pasture/${String(i / 2).padStart(3, "0")}.webp`,
       last: LAST,
-      keep: 10,
-      gaps: [8, 4, 2, 1],
+      step: 2,
+      keep: 12,
+      blend: true,
     });
     let started = false;
     let frame = 0;
@@ -70,7 +72,7 @@ export default function PastureScene() {
       const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016);
       last = t;
       const { goal } = place();
-      shown += (goal - shown) * (1 - Math.exp(-dt * 5));
+      shown += (goal - shown) * (1 - Math.exp(-dt * 9));
       const resting = Math.abs(goal - shown) < 0.0004;
       if (resting) shown = goal;
       dirty = false;

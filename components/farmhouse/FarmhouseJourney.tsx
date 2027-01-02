@@ -18,7 +18,7 @@ import { createFootage, ramp, TV_FROM, TV_TO, type Box, type Footage } from "./f
 // Visitors who prefer less motion, or to use less data, get the same
 // content as ordinary sections.
 
-const HEIGHT = 950; // in svh; more makes the walk slower
+const HEIGHT = 470; // in svh; more makes the walk slower
 const TABLE = 0.975;
 
 let supported: boolean | undefined;
@@ -79,7 +79,7 @@ function Journey({ onFail }: { onFail: () => void }) {
     let shown = 0;
     let settled = 0;
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, 2720 / window.innerWidth));
     let onScreen = true;
     const el = section.current!;
     const box = stage.current!;
@@ -124,11 +124,11 @@ function Journey({ onFail }: { onFail: () => void }) {
       last = t;
       const dt = Math.min(0.05, gap);
       const goal = target();
-      shown += (goal - shown) * (1 - Math.exp(-dt * 5.5));
+      shown += (goal - shown) * (1 - Math.exp(-dt * 16));
       if (Math.abs(goal - shown) < 0.00004) shown = goal;
       settled = shown === goal ? settled + dt : 0;
       // Only redraws when something changed: a scroll, the cows, or a sharper picture arriving.
-      const rect = world.render(shown, settled > 0.05);
+      const rect = world.render(shown);
       if (settled < 0.6) overlay(shown, rect);
       frame = requestAnimationFrame(tick);
     };
@@ -158,7 +158,7 @@ function Journey({ onFail }: { onFail: () => void }) {
         world = footage;
         world.resize(box.clientWidth, box.clientHeight, ratio);
         shown = target();
-        overlay(shown, world.render(shown, true));
+        overlay(shown, world.render(shown));
         canvas.current!.dataset.ready = "true";
         wake();
       })
@@ -190,7 +190,7 @@ function Journey({ onFail }: { onFail: () => void }) {
     const events = ["wheel", "touchstart", "keydown"] as const;
     events.forEach((e) => window.addEventListener(e, cancel, { passive: true, once: true }));
     const step = (t: number) => {
-      const k = Math.min(1, (t - started) / 5200);
+      const k = Math.min(1, (t - started) / 3200);
       const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
       if (!cancelled) window.scrollTo({ top: from + (to - from) * e, behavior: "instant" });
       if (k < 1 && !cancelled) requestAnimationFrame(step);

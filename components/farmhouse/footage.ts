@@ -68,13 +68,13 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
   const folder = `/farmhouse/${small ? "s" : "l"}`;
   const stop = new AbortController();
   const frames = createFrames({
+    pack: small ? "/farmhouse/walk-small" : "/farmhouse/walk",
     url: (i) => `${folder}/${String(i).padStart(3, "0")}.webp`,
     last: LAST,
     step,
-    keep: small ? 12 : 20,
-    gaps: [24, 8, 4, 2, 1],
+    keep: small ? 12 : 18,
   });
-  const stills: { tv?: ImageBitmap; table?: ImageBitmap } = {};
+  const stills: { front?: ImageBitmap; tv?: ImageBitmap; table?: ImageBitmap } = {};
   let dirty = true;
   let size = { w: 1, h: 1, ratio: 1 };
 
@@ -87,7 +87,7 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
     dirty = true;
   });
 
-  for (const name of ["tv", "table"] as const)
+  for (const name of ["front", "tv", "table"] as const)
     get(`/farmhouse/${name}.webp`)
       .then((file) => createImageBitmap(file))
       .then((bmp) => {
@@ -101,7 +101,6 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
     ctx.drawImage(src, v.left, v.top, W * v.scale, H * v.scale);
   };
   let drawnAt = -1;
-  let wasStill = false;
 
   return {
     resize(w: number, h: number, ratio: number) {
@@ -110,25 +109,27 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
       canvas.height = Math.round(h * ratio);
       dirty = true;
     },
-    render(p: number, still: boolean): Box {
+    render(p: number): Box {
       const { w, h, ratio } = size;
       const v = frameView(p, w, h);
       const box = { left: v.left + TV.x * v.scale, top: v.top + TV.y * v.scale, width: TV.w * v.scale, height: TV.h * v.scale };
       const herd = (1 - ramp(0.028, 0.05, p)) * (cows.readyState >= 2 ? 1 : 0);
       if (cows.paused && herd) cows.play().catch(() => {});
       else if (!cows.paused && p > 0.06) cows.pause();
-      if (!dirty && p === drawnAt && still === wasStill && !herd) return box;
-      wasStill = still;
+      if (!dirty && p === drawnAt && !herd) return box;
       dirty = false;
       drawnAt = p;
-      // At rest, show one clean picture rather than a blend of two.
-      const f = still ? frames.snap(frameAt(p)) : frameAt(p);
+      const f = frameAt(p);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#060607";
       ctx.fillRect(0, 0, w, h);
       if (herd < 1) frames.draw(f, (img, alpha) => draw(img, alpha, v));
-      if (herd) draw(cows, herd, v);
+      if (herd) {
+        draw(cows, herd, v);
+        // A sharper photo of the house, with openings where the cows and grasses move.
+        if (stills.front) draw(stills.front, herd, v);
+      }
       const tv = ramp(0.57, 0.6, p) * (1 - ramp(0.762, 0.772, p));
       if (tv && stills.tv) draw(stills.tv, tv, v);
       const table = ramp(0.922, 0.935, p);
@@ -152,6 +153,7 @@ export async function createFootage(canvas: HTMLCanvasElement, cows: HTMLVideoEl
       stop.abort();
       cows.pause();
       frames.dispose();
+      stills.front?.close();
       stills.tv?.close();
       stills.table?.close();
     },

@@ -41,7 +41,7 @@ export default function Navbar() {
   return (
     <header className={clsx(
         "sticky top-0 z-50 border-b transition-colors duration-300",
-        clear ? "border-transparent bg-transparent" : "border-line bg-void/80 backdrop-blur-md"
+        clear ? "border-transparent bg-transparent" : "border-line bg-void/90"
       )}>
       <Container className="flex items-center justify-between h-20">
         <Link href="/" className="flex flex-col leading-none group">
