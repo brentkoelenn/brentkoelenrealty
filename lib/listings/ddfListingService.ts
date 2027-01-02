@@ -315,6 +315,19 @@ function mentions(p: DdfProperty, text: string): boolean {
   return fields.some((v) => v.includes(needle)) || (postal !== "" && postal.startsWith(needle.replace(/\s/g, "")));
 }
 
+/** The feed's own number, which CREA needs with every reported listing view. */
+export async function getDestinationId(): Promise<number | null> {
+  try {
+    const { value } = (await ddfFetch("/Destination")) as unknown as { value?: { DestinationId?: number }[] };
+    // With more than one there is no telling which feed this site is, so report nothing.
+    if (value?.length === 1 && value[0].DestinationId) return value[0].DestinationId;
+    console.error("[ddf] could not tell which destination this site is:", value?.length ?? 0, "found");
+  } catch (err) {
+    console.error("[ddf] destination lookup failed:", err);
+  }
+  return null;
+}
+
 async function getAllListings(): Promise<Listing[]> {
   return (await fetchProperties(buildRegionFilter())).map(mapProperty);
 }

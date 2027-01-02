@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { listingService, isUsingSampleData } from "@/lib/listings/listingService";
-import { safeListingCall } from "@/lib/listings/safeFetch";
+import { tryListingCall } from "@/lib/listings/safeFetch";
+import ListingsUnavailable from "@/components/property/ListingsUnavailable";
 import { ListingSearchParams } from "@/lib/listings/types";
 import PropertyCard from "@/components/property/PropertyCard";
 import SearchBar from "@/components/search/SearchBar";
@@ -46,7 +47,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     sortBy: (toStr(sp.sortBy) as ListingSearchParams["sortBy"]) ?? "relevant",
   };
 
-  const results = await safeListingCall(() => listingService.searchListings(params), []);
+  const { data: results, problem } = await tryListingCall(() => listingService.searchListings(params), []);
 
   return (
     <div className="py-12 sm:py-16">
@@ -64,15 +65,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
         <div className="mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <p className="text-sm font-medium text-snow">
-            {results.length >= 100 ? "First 100" : results.length}{" "}
-            {results.length === 1 ? "property" : "properties"} found
+            {!problem && `${results.length >= 100 ? "First 100" : results.length} ${results.length === 1 ? "property" : "properties"} found`}
           </p>
           <div className="flex items-center gap-3">
             <SortSelect />
           </div>
         </div>
 
-        {results.length > 0 ? (
+        {problem ? (
+          <ListingsUnavailable problem={problem} />
+        ) : results.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {results.map((listing) => (
               <PropertyCard key={listing.id} listing={listing} />

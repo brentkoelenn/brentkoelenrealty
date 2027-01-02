@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { listingService, isUsingSampleData } from "@/lib/listings/listingService";
+import { getDestinationId } from "@/lib/listings/ddfListingService";
 import { formatPrice, formatNumber } from "@/lib/utils/format";
 import Container from "@/components/ui/Container";
 import PropertyGallery from "@/components/property/PropertyGallery";
+import ListingView from "@/components/property/ListingView";
 import LeadForm from "@/components/forms/LeadForm";
 import { Bed, Bath, Ruler, Car, Calendar, LandPlot, Building2 } from "lucide-react";
 
@@ -42,6 +44,7 @@ export default async function PropertyDetailPage({ params }: Props) {
   const { id } = await params;
   const listing = await listingService.getListingById(id);
   if (!listing) notFound();
+  const destinationId = listing.isSample ? null : await getDestinationId();
 
   const fullAddress = `${listing.address}, ${listing.city}, ${listing.province}`;
 
@@ -56,6 +59,7 @@ export default async function PropertyDetailPage({ params }: Props) {
 
   return (
     <div className="py-10 sm:py-14">
+      {destinationId && <ListingView listingKey={listing.id} destinationId={destinationId} />}
       <Container>
         <div className="flex flex-wrap items-center gap-2 mb-5">
           <span className="bg-void text-white text-[10px] font-semibold tracking-wide uppercase px-2.5 py-1 rounded-sm">

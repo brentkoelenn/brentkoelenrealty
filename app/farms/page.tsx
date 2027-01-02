@@ -4,7 +4,8 @@ import PageIntro from "@/components/ui/PageIntro";
 import PropertyCard from "@/components/property/PropertyCard";
 import LeadForm from "@/components/forms/LeadForm";
 import { listingService } from "@/lib/listings/listingService";
-import { safeListingCall } from "@/lib/listings/safeFetch";
+import { tryListingCall } from "@/lib/listings/safeFetch";
+import ListingsUnavailable from "@/components/property/ListingsUnavailable";
 
 export const metadata: Metadata = {
   title: "Farms & Farmland for Sale in Grey Bruce & Bruce County",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export const revalidate = 900;
 
 export default async function FarmsPage() {
-  const listings = await safeListingCall(() => listingService.getFarmListings(), []);
+  const { data: listings, problem } = await tryListingCall(() => listingService.getFarmListings(), []);
 
   return (
     <Container className="py-14 sm:py-20">
@@ -22,7 +23,9 @@ export default async function FarmsPage() {
         Working farms and farmland for sale across Grey Bruce, largest first.
       </PageIntro>
 
-      {listings.length > 0 ? (
+      {problem ? (
+        <ListingsUnavailable problem={problem} />
+      ) : listings.length > 0 ? (
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
           {listings.map((listing) => (
             <PropertyCard key={listing.id} listing={listing} />
